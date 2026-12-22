@@ -5,7 +5,7 @@
   <!-- ============ HEAD & LIBRERIE ============= -->
   <!-- ========================================== -->
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>TrackMovie — Film e Serie TV</title>
 
   <meta name="apple-mobile-web-app-title" content="TrackMovie">
@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  
+
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -45,6 +45,10 @@
     ::-webkit-scrollbar-track { background: #0f131a; }
     ::-webkit-scrollbar-thumb { background: #2a3449; border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: #06b6d4; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+    .safe-bottom { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
     .tap-highlight-transparent { -webkit-tap-highlight-color: transparent; }
     .modal-backdrop { backdrop-filter: blur(8px); }
   </style>
@@ -57,7 +61,7 @@
   <!-- ========================================== -->
   <header class="sticky top-0 z-30 bg-[#0b0e14]/90 backdrop-blur-md border-b border-surface-border">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-      <div class="flex items-center gap-3 cursor-pointer" onclick="app.setTab('watchlist')">
+      <div class="flex items-center gap-3 cursor-pointer tap-highlight-transparent" onclick="app.setTab('watchlist')">
         <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-brand-400 flex items-center justify-center text-slate-950 font-black shadow-lg shadow-brand-500/20">
           <i class="fa-solid fa-film text-lg"></i>
         </div>
@@ -68,36 +72,37 @@
       </div>
 
       <div class="flex items-center gap-2">
-        <button onclick="app.setTab('search')" class="flex items-center gap-2 bg-surface-elevated hover:bg-surface-border border border-surface-border text-slate-300 px-3.5 py-2 rounded-xl text-sm transition-all duration-200 hover:scale-105 active:scale-95 shadow-sm cursor-pointer">
+        <button onclick="app.setTab('search')" aria-label="Vai alla ricerca" class="flex items-center gap-2 bg-surface-elevated hover:bg-surface-border border border-surface-border text-slate-300 px-3.5 py-2 rounded-xl text-sm transition-all duration-200 hover:scale-105 active:scale-95 shadow-sm cursor-pointer tap-highlight-transparent">
           <i class="fa-solid fa-magnifying-glass text-brand-400"></i>
           <span class="hidden md:inline font-medium">Cerca...</span>
         </button>
 
-        <button onclick="app.openDataModal()" title="Impostazioni, TMDb & Backup" class="w-10 h-10 rounded-xl bg-surface-elevated hover:bg-surface-border border border-surface-border flex items-center justify-center text-slate-300 hover:text-white transition cursor-pointer">
+        <button onclick="app.openDataModal()" title="Impostazioni, TMDb & Backup" aria-label="Apri impostazioni" class="relative w-10 h-10 rounded-xl bg-surface-elevated hover:bg-surface-border border border-surface-border flex items-center justify-center text-slate-300 hover:text-white transition cursor-pointer tap-highlight-transparent">
           <i class="fa-solid fa-gear"></i>
+          <span id="tmdb-indicator-dot-mobile" class="md:hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-amber-400 ring-2 ring-surface-elevated"></span>
         </button>
       </div>
     </div>
   </header>
 
-  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 pb-24 md:pb-12">
-    
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 pb-28 md:pb-12">
+
     <!-- Barra Desktop (nascosta su cellulare tramite hidden md:flex) -->
     <div class="hidden md:flex items-center justify-between border-b border-surface-border pb-4 mb-6">
-      <nav class="flex space-x-1 sm:space-x-2 bg-surface p-1 rounded-2xl border border-surface-border text-sm overflow-x-auto">
-        <button onclick="app.setTab('watchlist')" id="tab-btn-watchlist" class="nav-tab px-4 py-2 rounded-xl font-semibold transition-all flex items-center gap-2 text-brand-400 bg-surface-elevated shadow-sm">
+      <nav class="flex space-x-1 sm:space-x-2 bg-surface p-1 rounded-2xl border border-surface-border text-sm overflow-x-auto no-scrollbar">
+        <button onclick="app.setTab('watchlist')" id="tab-btn-watchlist" class="nav-tab px-4 py-2 rounded-xl font-semibold transition-all flex items-center gap-2 text-brand-400 bg-surface-elevated shadow-sm cursor-pointer">
           <i class="fa-solid fa-layer-group"></i> <span>La mia Lista</span>
         </button>
-        <button onclick="app.setTab('search')" id="tab-btn-search" class="nav-tab px-4 py-2 rounded-xl font-semibold transition-all flex items-center gap-2 text-slate-400 hover:text-slate-200">
+        <button onclick="app.setTab('search')" id="tab-btn-search" class="nav-tab px-4 py-2 rounded-xl font-semibold transition-all flex items-center gap-2 text-slate-400 hover:text-slate-200 cursor-pointer">
           <i class="fa-solid fa-magnifying-glass"></i> <span>Cerca</span>
         </button>
-        <button onclick="app.setTab('calendar')" id="tab-btn-calendar" class="nav-tab px-4 py-2 rounded-xl font-semibold transition-all flex items-center gap-2 text-slate-400 hover:text-slate-200">
+        <button onclick="app.setTab('calendar')" id="tab-btn-calendar" class="nav-tab px-4 py-2 rounded-xl font-semibold transition-all flex items-center gap-2 text-slate-400 hover:text-slate-200 cursor-pointer">
           <i class="fa-regular fa-calendar-days"></i> <span>In Arrivo</span>
         </button>
-        <button onclick="app.setTab('stats')" id="tab-btn-stats" class="nav-tab px-4 py-2 rounded-xl font-semibold transition-all flex items-center gap-2 text-slate-400 hover:text-slate-200">
+        <button onclick="app.setTab('stats')" id="tab-btn-stats" class="nav-tab px-4 py-2 rounded-xl font-semibold transition-all flex items-center gap-2 text-slate-400 hover:text-slate-200 cursor-pointer">
           <i class="fa-solid fa-chart-pie"></i> <span>Statistiche</span>
         </button>
-        <button onclick="app.setTab('discover')" id="tab-btn-discover" class="nav-tab px-4 py-2 rounded-xl font-semibold transition-all flex items-center gap-2 text-slate-400 hover:text-slate-200">
+        <button onclick="app.setTab('discover')" id="tab-btn-discover" class="nav-tab px-4 py-2 rounded-xl font-semibold transition-all flex items-center gap-2 text-slate-400 hover:text-slate-200 cursor-pointer">
           <i class="fa-solid fa-fire"></i> <span>Esplora</span>
         </button>
       </nav>
@@ -112,22 +117,46 @@
     <!-- ============= SEZIONE: LISTA ============= -->
     <!-- ========================================== -->
     <section id="view-watchlist" class="space-y-6">
-      <div class="bg-surface p-3 rounded-2xl border border-surface-border space-y-3">
-        <!-- RIGA 1: FILTRO TIPO -->
-        <div class="flex items-center gap-2 text-xs sm:text-sm overflow-x-auto pb-1">
-          <span class="text-slate-500 font-bold uppercase tracking-wider mr-2 text-[10px]">Tipo:</span>
-          <button onclick="app.setFilterType('all')" id="filter-type-all" class="filter-type px-3 py-1.5 rounded-lg font-medium bg-brand-500/20 text-brand-400 border border-brand-500/30">Tutto</button>
-          <button onclick="app.setFilterType('movie')" id="filter-type-movie" class="filter-type px-3 py-1.5 rounded-lg font-medium text-slate-400 hover:text-white border border-transparent">Film</button>
-          <button onclick="app.setFilterType('series')" id="filter-type-series" class="filter-type px-3 py-1.5 rounded-lg font-medium text-slate-400 hover:text-white border border-transparent">Serie TV</button>
+      <div class="bg-surface p-3 sm:p-4 rounded-2xl border border-surface-border space-y-3">
+        <!-- RIGA 0: RICERCA LOCALE + ORDINAMENTO -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+          <div class="flex-1 flex items-center gap-2 bg-surface-elevated px-3 py-1.5 rounded-xl border border-surface-border focus-within:border-brand-500 transition-colors">
+            <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs shrink-0"></i>
+            <input type="search" id="watchlist-search-input" enterkeyhint="search" oninput="app.handleWatchlistSearch()" onkeydown="if(event.key==='Escape' && this.value){ event.preventDefault(); app.clearWatchlistSearch(); }" placeholder="Filtra nella tua lista..." class="w-full bg-transparent border-none text-white text-sm focus:outline-none placeholder:text-slate-500" autocomplete="off">
+            <button type="button" id="watchlist-search-clear-btn" onclick="app.clearWatchlistSearch()" aria-label="Cancella filtro lista" class="hidden w-7 h-7 rounded-lg flex items-center justify-center shrink-0 text-slate-400 hover:text-white hover:bg-surface-border active:scale-90 transition cursor-pointer tap-highlight-transparent">
+              <i class="fa-solid fa-xmark text-sm"></i>
+            </button>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <label for="watchlist-sort-select" class="text-[10px] font-bold uppercase tracking-wider text-slate-500 whitespace-nowrap">Ordina:</label>
+            <select id="watchlist-sort-select" onchange="app.setWatchlistSort(this.value)" class="flex-1 sm:flex-none bg-surface-elevated border border-surface-border text-slate-200 text-xs font-semibold rounded-xl px-3 py-2 focus:outline-none focus:border-brand-500 cursor-pointer">
+              <option value="recent">Recenti</option>
+              <option value="title">A–Z</option>
+              <option value="rating">Voto</option>
+              <option value="progress">Avanzamento</option>
+            </select>
+          </div>
         </div>
+
+        <!-- RIGA 1: FILTRO TIPO -->
+        <div class="flex items-center justify-between gap-2 pt-2 border-t border-surface-border/50">
+          <div class="flex items-center gap-2 text-xs sm:text-sm overflow-x-auto no-scrollbar">
+            <span class="text-slate-500 font-bold uppercase tracking-wider mr-1 text-[10px] shrink-0">Tipo:</span>
+            <button onclick="app.setFilterType('all')" id="filter-type-all" class="filter-type whitespace-nowrap shrink-0 px-3 py-1.5 rounded-lg font-medium bg-brand-500/20 text-brand-400 border border-brand-500/30 cursor-pointer tap-highlight-transparent">Tutto</button>
+            <button onclick="app.setFilterType('movie')" id="filter-type-movie" class="filter-type whitespace-nowrap shrink-0 px-3 py-1.5 rounded-lg font-medium text-slate-400 hover:text-white border border-transparent cursor-pointer tap-highlight-transparent">Film</button>
+            <button onclick="app.setFilterType('series')" id="filter-type-series" class="filter-type whitespace-nowrap shrink-0 px-3 py-1.5 rounded-lg font-medium text-slate-400 hover:text-white border border-transparent cursor-pointer tap-highlight-transparent">Serie TV</button>
+          </div>
+          <span id="watchlist-count-label" class="text-[11px] font-semibold text-slate-400 whitespace-nowrap shrink-0">0 titoli</span>
+        </div>
+
         <!-- RIGA 2: FILTRO STATO -->
-        <div class="flex items-center gap-2 text-xs sm:text-sm overflow-x-auto pt-2 border-t border-surface-border/50">
-          <span class="text-slate-500 font-bold uppercase tracking-wider mr-2 text-[10px]">Stato:</span>
-          <button onclick="app.setFilterStatus('all')" id="filter-status-all" class="filter-status px-3 py-1.5 rounded-lg font-medium bg-brand-500/20 text-brand-400 border border-brand-500/30">Tutti</button>
-          <button onclick="app.setFilterStatus('watching')" id="filter-status-watching" class="filter-status px-3 py-1.5 rounded-lg font-medium text-slate-400 hover:text-white border border-transparent">In corso</button>
-          <button onclick="app.setFilterStatus('paused')" id="filter-status-paused" class="filter-status px-3 py-1.5 rounded-lg font-medium text-slate-400 hover:text-white border border-transparent">In pausa</button>
-          <button onclick="app.setFilterStatus('plan')" id="filter-status-plan" class="filter-status px-3 py-1.5 rounded-lg font-medium text-slate-400 hover:text-white border border-transparent">Da vedere</button>
-          <button onclick="app.setFilterStatus('finished')" id="filter-status-finished" class="filter-status px-3 py-1.5 rounded-lg font-medium text-slate-400 hover:text-white border border-transparent">Visti</button>
+        <div class="flex items-center gap-2 text-xs sm:text-sm overflow-x-auto no-scrollbar pt-2 border-t border-surface-border/50">
+          <span class="text-slate-500 font-bold uppercase tracking-wider mr-1 text-[10px] shrink-0">Stato:</span>
+          <button onclick="app.setFilterStatus('all')" id="filter-status-all" class="filter-status whitespace-nowrap shrink-0 px-3 py-1.5 rounded-lg font-medium bg-brand-500/20 text-brand-400 border border-brand-500/30 cursor-pointer tap-highlight-transparent">Tutti</button>
+          <button onclick="app.setFilterStatus('watching')" id="filter-status-watching" class="filter-status whitespace-nowrap shrink-0 px-3 py-1.5 rounded-lg font-medium text-slate-400 hover:text-white border border-transparent cursor-pointer tap-highlight-transparent">In corso</button>
+          <button onclick="app.setFilterStatus('paused')" id="filter-status-paused" class="filter-status whitespace-nowrap shrink-0 px-3 py-1.5 rounded-lg font-medium text-slate-400 hover:text-white border border-transparent cursor-pointer tap-highlight-transparent">In pausa</button>
+          <button onclick="app.setFilterStatus('plan')" id="filter-status-plan" class="filter-status whitespace-nowrap shrink-0 px-3 py-1.5 rounded-lg font-medium text-slate-400 hover:text-white border border-transparent cursor-pointer tap-highlight-transparent">Da vedere</button>
+          <button onclick="app.setFilterStatus('finished')" id="filter-status-finished" class="filter-status whitespace-nowrap shrink-0 px-3 py-1.5 rounded-lg font-medium text-slate-400 hover:text-white border border-transparent cursor-pointer tap-highlight-transparent">Visti</button>
         </div>
       </div>
 
@@ -138,9 +167,9 @@
         <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-surface-elevated flex items-center justify-center text-slate-500 text-2xl">
           <i class="fa-solid fa-film"></i>
         </div>
-        <h3 class="text-lg font-bold text-slate-200">Nessun titolo corrisponde ai filtri</h3>
-        <p class="text-slate-400 text-sm max-w-sm mx-auto mt-1 mb-6">Modifica i filtri sopra o usa la ricerca per aggiungere nuovi film e serie.</p>
-        <button onclick="app.setTab('search')" class="px-5 py-2.5 rounded-xl font-semibold bg-brand-500 hover:bg-brand-400 text-slate-950 transition cursor-pointer">
+        <h3 class="text-lg font-bold text-slate-200">La tua lista è vuota</h3>
+        <p class="text-slate-400 text-sm max-w-sm mx-auto mt-1 mb-6">Usa la ricerca o la sezione Esplora per aggiungere film e serie TV da tracciare.</p>
+        <button onclick="app.setTab('search')" class="px-5 py-2.5 rounded-xl font-semibold bg-brand-500 hover:bg-brand-400 text-slate-950 transition cursor-pointer tap-highlight-transparent">
           <i class="fa-solid fa-magnifying-glass mr-2"></i>Vai alla Ricerca
         </button>
       </div>
@@ -151,16 +180,19 @@
     <!-- ========================================== -->
     <section id="view-search" class="hidden space-y-6">
       <div class="bg-surface rounded-3xl border border-surface-border p-4 sm:p-6 shadow-xl flex flex-col gap-4">
-        <div class="flex items-center gap-3 bg-surface-elevated p-3 rounded-2xl border border-surface-border focus-within:border-brand-500 transition-colors">
-          <i class="fa-solid fa-magnifying-glass text-brand-400 text-lg ml-2"></i>
-          <input type="text" id="main-search-input" oninput="app.triggerSearch()" placeholder="Cerca titoli es. Inception, Breaking Bad..." class="w-full bg-transparent border-none text-white text-base focus:outline-none placeholder:text-slate-500" autocomplete="off">
+        <div class="flex items-center gap-2 bg-surface-elevated px-3 py-2 rounded-2xl border border-surface-border focus-within:border-brand-500 transition-colors">
+          <i class="fa-solid fa-magnifying-glass text-brand-400 text-lg ml-1 shrink-0"></i>
+          <input type="search" id="main-search-input" enterkeyhint="search" oninput="app.handleSearchInput()" onkeydown="app.handleSearchKeydown(event)" placeholder="Cerca titoli es. Inception, Breaking Bad..." class="w-full min-w-0 bg-transparent border-none text-white text-base py-1 focus:outline-none placeholder:text-slate-500" autocomplete="off">
+          <button type="button" id="main-search-clear-btn" onclick="app.clearMainSearch()" aria-label="Cancella ricerca" class="hidden w-9 h-9 rounded-xl flex items-center justify-center shrink-0 text-slate-400 hover:text-white hover:bg-surface-border active:scale-90 transition cursor-pointer tap-highlight-transparent">
+            <i class="fa-solid fa-xmark text-base"></i>
+          </button>
         </div>
 
         <div class="flex items-center gap-2 justify-center">
-          <button onclick="app.setSearchMode('title')" id="search-mode-title" class="search-mode-btn px-4 py-2 rounded-xl text-sm font-bold transition bg-brand-500 text-slate-950 shadow-sm">
+          <button onclick="app.setSearchMode('title')" id="search-mode-title" class="search-mode-btn px-4 py-2 rounded-xl text-sm font-bold transition bg-brand-500 text-slate-950 shadow-sm cursor-pointer tap-highlight-transparent">
             <i class="fa-solid fa-film mr-1"></i> Titolo
           </button>
-          <button onclick="app.setSearchMode('actor')" id="search-mode-actor" class="search-mode-btn px-4 py-2 rounded-xl text-sm font-bold transition bg-surface-elevated text-slate-400 hover:text-white border border-surface-border">
+          <button onclick="app.setSearchMode('actor')" id="search-mode-actor" class="search-mode-btn px-4 py-2 rounded-xl text-sm font-bold transition bg-surface-elevated text-slate-400 hover:text-white border border-surface-border cursor-pointer tap-highlight-transparent">
             <i class="fa-solid fa-user mr-1"></i> Attore / Regista
           </button>
         </div>
@@ -181,7 +213,7 @@
       <div class="relative overflow-hidden bg-gradient-to-br from-surface to-[#162032] p-6 sm:p-8 rounded-3xl border border-surface-border shadow-xl">
         <div class="absolute -right-10 -bottom-10 w-48 h-48 bg-brand-500/10 rounded-full blur-3xl pointer-events-none"></div>
         <span class="text-xs uppercase tracking-wider font-bold text-brand-400">Tempo totale speso guardando Film & Serie</span>
-        
+
         <div class="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
           <div class="bg-surface-elevated/70 p-4 rounded-2xl border border-surface-border">
             <span id="stat-months" class="block text-3xl sm:text-4xl font-extrabold text-white">0</span>
@@ -204,19 +236,19 @@
 
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
         <div class="bg-surface p-4 rounded-2xl border border-surface-border flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-lg"><i class="fa-solid fa-clapperboard"></i></div>
+          <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-lg shrink-0"><i class="fa-solid fa-clapperboard"></i></div>
           <div><span class="text-[11px] text-slate-400 uppercase font-semibold">Film Visti</span><h4 id="stat-movies-count" class="text-xl font-bold text-white">0</h4></div>
         </div>
         <div class="bg-surface p-4 rounded-2xl border border-surface-border flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-brand-500/20 text-brand-400 flex items-center justify-center text-lg"><i class="fa-solid fa-tv"></i></div>
+          <div class="w-10 h-10 rounded-xl bg-brand-500/20 text-brand-400 flex items-center justify-center text-lg shrink-0"><i class="fa-solid fa-tv"></i></div>
           <div><span class="text-[11px] text-slate-400 uppercase font-semibold">Episodi Visti</span><h4 id="stat-episodes-count" class="text-xl font-bold text-white">0</h4></div>
         </div>
         <div class="bg-surface p-4 rounded-2xl border border-surface-border flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-lg"><i class="fa-solid fa-trophy"></i></div>
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-lg shrink-0"><i class="fa-solid fa-trophy"></i></div>
           <div><span class="text-[11px] text-slate-400 uppercase font-semibold">Serie Concluse</span><h4 id="stat-finished-count" class="text-xl font-bold text-white">0</h4></div>
         </div>
         <div class="bg-surface p-4 rounded-2xl border border-surface-border flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center text-lg"><i class="fa-solid fa-bookmark"></i></div>
+          <div class="w-10 h-10 rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center text-lg shrink-0"><i class="fa-solid fa-bookmark"></i></div>
           <div><span class="text-[11px] text-slate-400 uppercase font-semibold">Totale Titoli</span><h4 id="stat-total-shows" class="text-xl font-bold text-white">0</h4></div>
         </div>
       </div>
@@ -253,7 +285,7 @@
           <p class="text-sm text-slate-400">Lasciati ispirare dai tuoi generi preferiti o dai grandi classici.</p>
         </div>
         <div class="flex items-center gap-2 w-full md:w-auto">
-          <button onclick="app.refreshDiscoverFeed(true)" class="w-full px-4 py-3 rounded-xl bg-brand-500 hover:bg-brand-400 text-slate-950 font-bold text-sm transition flex items-center justify-center gap-2 cursor-pointer active:scale-95">
+          <button onclick="app.refreshDiscoverFeed(true)" class="w-full px-4 py-3 rounded-xl bg-brand-500 hover:bg-brand-400 text-slate-950 font-bold text-sm transition flex items-center justify-center gap-2 cursor-pointer active:scale-95 tap-highlight-transparent">
             <i id="icon-refresh-discover" class="fa-solid fa-rotate"></i>
             <span>Genera Nuovi Titoli</span>
           </button>
@@ -261,18 +293,18 @@
       </div>
 
       <!-- Pillole Categorie Esplora -->
-      <div class="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
-        <button onclick="app.setDiscoverCategory('smart')" id="disc-cat-smart" class="disc-pill px-3.5 py-1.5 rounded-xl font-bold transition whitespace-nowrap bg-brand-500 text-slate-950">
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 text-xs">
+        <button onclick="app.setDiscoverCategory('smart')" id="disc-cat-smart" class="disc-pill px-3.5 py-1.5 rounded-xl font-bold transition whitespace-nowrap shrink-0 bg-brand-500 text-slate-950 cursor-pointer tap-highlight-transparent">
           <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> I tuoi gusti
         </button>
-        <button onclick="app.setDiscoverCategory('top')" id="disc-cat-top" class="disc-pill px-3.5 py-1.5 rounded-xl font-bold transition whitespace-nowrap bg-surface-elevated text-slate-400 hover:text-white border border-surface-border">
+        <button onclick="app.setDiscoverCategory('top')" id="disc-cat-top" class="disc-pill px-3.5 py-1.5 rounded-xl font-bold transition whitespace-nowrap shrink-0 bg-surface-elevated text-slate-400 hover:text-white border border-surface-border cursor-pointer tap-highlight-transparent">
           <i class="fa-solid fa-crown mr-1 text-amber-400"></i> Cult & Classici
         </button>
-        <button onclick="app.setDiscoverCategory('Sci-Fi')" id="disc-cat-Sci-Fi" class="disc-pill px-3.5 py-1.5 rounded-xl font-bold transition whitespace-nowrap bg-surface-elevated text-slate-400 hover:text-white border border-surface-border">Fantascienza</button>
-        <button onclick="app.setDiscoverCategory('Crime')" id="disc-cat-Crime" class="disc-pill px-3.5 py-1.5 rounded-xl font-bold transition whitespace-nowrap bg-surface-elevated text-slate-400 hover:text-white border border-surface-border">Crime & Thriller</button>
-        <button onclick="app.setDiscoverCategory('Action')" id="disc-cat-Action" class="disc-pill px-3.5 py-1.5 rounded-xl font-bold transition whitespace-nowrap bg-surface-elevated text-slate-400 hover:text-white border border-surface-border">Azione</button>
-        <button onclick="app.setDiscoverCategory('Comedy')" id="disc-cat-Comedy" class="disc-pill px-3.5 py-1.5 rounded-xl font-bold transition whitespace-nowrap bg-surface-elevated text-slate-400 hover:text-white border border-surface-border">Commedia</button>
-        <button onclick="app.setDiscoverCategory('Drama')" id="disc-cat-Drama" class="disc-pill px-3.5 py-1.5 rounded-xl font-bold transition whitespace-nowrap bg-surface-elevated text-slate-400 hover:text-white border border-surface-border">Drammatico</button>
+        <button onclick="app.setDiscoverCategory('Sci-Fi')" id="disc-cat-Sci-Fi" class="disc-pill px-3.5 py-1.5 rounded-xl font-bold transition whitespace-nowrap shrink-0 bg-surface-elevated text-slate-400 hover:text-white border border-surface-border cursor-pointer tap-highlight-transparent">Fantascienza</button>
+        <button onclick="app.setDiscoverCategory('Crime')" id="disc-cat-Crime" class="disc-pill px-3.5 py-1.5 rounded-xl font-bold transition whitespace-nowrap shrink-0 bg-surface-elevated text-slate-400 hover:text-white border border-surface-border cursor-pointer tap-highlight-transparent">Crime & Thriller</button>
+        <button onclick="app.setDiscoverCategory('Action')" id="disc-cat-Action" class="disc-pill px-3.5 py-1.5 rounded-xl font-bold transition whitespace-nowrap shrink-0 bg-surface-elevated text-slate-400 hover:text-white border border-surface-border cursor-pointer tap-highlight-transparent">Azione</button>
+        <button onclick="app.setDiscoverCategory('Comedy')" id="disc-cat-Comedy" class="disc-pill px-3.5 py-1.5 rounded-xl font-bold transition whitespace-nowrap shrink-0 bg-surface-elevated text-slate-400 hover:text-white border border-surface-border cursor-pointer tap-highlight-transparent">Commedia</button>
+        <button onclick="app.setDiscoverCategory('Drama')" id="disc-cat-Drama" class="disc-pill px-3.5 py-1.5 rounded-xl font-bold transition whitespace-nowrap shrink-0 bg-surface-elevated text-slate-400 hover:text-white border border-surface-border cursor-pointer tap-highlight-transparent">Drammatico</button>
       </div>
 
       <div class="flex items-center justify-between">
@@ -286,20 +318,20 @@
   <!-- ========================================== -->
   <!-- ========== BOTTOM NAV (MOBILE) =========== -->
   <!-- ========================================== -->
-  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#0b0e14]/95 backdrop-blur-md border-t border-surface-border py-2 px-6 flex justify-around items-center">
-    <button onclick="app.setTab('watchlist')" id="mobile-nav-watchlist" class="flex flex-col items-center gap-1 text-brand-400">
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#0b0e14]/95 backdrop-blur-md border-t border-surface-border pt-2 px-4 safe-bottom flex justify-around items-center">
+    <button onclick="app.setTab('watchlist')" id="mobile-nav-watchlist" class="flex flex-col items-center gap-1 text-brand-400 tap-highlight-transparent px-2 py-0.5 cursor-pointer">
       <i class="fa-solid fa-layer-group text-lg"></i> <span class="text-[10px] font-semibold">Lista</span>
     </button>
-    <button onclick="app.setTab('calendar')" id="mobile-nav-calendar" class="flex flex-col items-center gap-1 text-slate-400 hover:text-slate-200">
+    <button onclick="app.setTab('calendar')" id="mobile-nav-calendar" class="flex flex-col items-center gap-1 text-slate-400 hover:text-slate-200 tap-highlight-transparent px-2 py-0.5 cursor-pointer">
       <i class="fa-regular fa-calendar-days text-lg"></i> <span class="text-[10px] font-semibold">In arrivo</span>
     </button>
-    <button onclick="app.setTab('search')" id="mobile-nav-search" class="flex flex-col items-center gap-1 -mt-5 bg-gradient-to-tr from-brand-600 to-brand-400 w-12 h-12 rounded-full items-center justify-center text-slate-950 shadow-lg shadow-brand-500/30">
+    <button onclick="app.setTab('search')" id="mobile-nav-search" aria-label="Cerca" class="flex flex-col items-center gap-1 -mt-5 bg-gradient-to-tr from-brand-600 to-brand-400 w-12 h-12 rounded-full justify-center text-slate-950 shadow-lg shadow-brand-500/30 transition-all tap-highlight-transparent cursor-pointer">
       <i class="fa-solid fa-magnifying-glass text-lg"></i>
     </button>
-    <button onclick="app.setTab('stats')" id="mobile-nav-stats" class="flex flex-col items-center gap-1 text-slate-400 hover:text-slate-200">
+    <button onclick="app.setTab('stats')" id="mobile-nav-stats" class="flex flex-col items-center gap-1 text-slate-400 hover:text-slate-200 tap-highlight-transparent px-2 py-0.5 cursor-pointer">
       <i class="fa-solid fa-chart-pie text-lg"></i> <span class="text-[10px] font-semibold">Stats</span>
     </button>
-    <button onclick="app.setTab('discover')" id="mobile-nav-discover" class="flex flex-col items-center gap-1 text-slate-400 hover:text-slate-200">
+    <button onclick="app.setTab('discover')" id="mobile-nav-discover" class="flex flex-col items-center gap-1 text-slate-400 hover:text-slate-200 tap-highlight-transparent px-2 py-0.5 cursor-pointer">
       <i class="fa-solid fa-fire text-lg"></i> <span class="text-[10px] font-semibold">Esplora</span>
     </button>
   </nav>
@@ -309,62 +341,67 @@
   <!-- ========================================== -->
   <div id="show-details-modal" onclick="if(event.target === this) app.closeDetailsModal()" class="fixed inset-0 z-50 bg-black/85 modal-backdrop hidden flex items-center justify-center p-2 sm:p-4">
     <div class="relative bg-surface rounded-3xl border border-surface-border w-full max-w-3xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
-      
+
       <button onclick="app.closeDetailsModal()" class="absolute top-3.5 right-3.5 z-30 w-10 h-10 rounded-full bg-black/80 hover:bg-black text-slate-200 hover:text-white flex items-center justify-center transition shadow-lg cursor-pointer tap-highlight-transparent active:scale-90" aria-label="Chiudi">
         <i class="fa-solid fa-xmark text-lg"></i>
       </button>
 
-      <div id="modal-hero" class="relative min-h-[160px] sm:min-h-[220px] bg-cover bg-center flex items-end p-4 sm:p-6">
-        <div class="absolute inset-0 bg-gradient-to-t from-surface via-surface/80 to-transparent"></div>
-        <div class="relative z-10 flex gap-4 items-end w-full pr-10">
-          <img id="modal-poster" src="" alt="Poster" class="w-20 sm:w-28 rounded-xl shadow-lg border-2 border-surface-border object-cover aspect-[2/3] bg-surface-elevated flex-shrink-0">
-          <div class="flex-1 min-w-0">
-            <div class="flex flex-wrap items-center gap-2 mb-1">
-              <span id="modal-type-pill" class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-brand-500/20 text-brand-400 border border-brand-500/30">Serie</span>
-              <span id="modal-status-pill" class="text-[10px] font-bold px-2 py-0.5 rounded bg-surface-elevated text-slate-300 border border-surface-border">In corso</span>
-              <span id="modal-year" class="text-xs text-slate-400 font-semibold">2023</span>
-              <span id="modal-rating" class="text-xs text-accent font-bold flex items-center gap-1"><i class="fa-solid fa-star"></i> 8.5</span>
+      <div id="modal-scroll-body" class="overflow-y-auto flex-1 overscroll-contain">
+        <div id="modal-hero" class="relative min-h-[160px] sm:min-h-[220px] bg-cover bg-center flex items-end p-4 sm:p-6 bg-surface-elevated">
+          <div class="absolute inset-0 bg-gradient-to-t from-surface via-surface/85 to-surface/20"></div>
+          <div class="relative z-10 flex gap-4 items-end w-full pr-10">
+            <img id="modal-poster" src="" alt="Poster" decoding="async" onerror="this.onerror=null;this.src=app.PLACEHOLDER_POSTER" class="w-20 sm:w-28 rounded-xl shadow-lg border-2 border-surface-border object-cover aspect-[2/3] bg-surface-elevated flex-shrink-0">
+            <div class="flex-1 min-w-0">
+              <div class="flex flex-wrap items-center gap-2 mb-1">
+                <span id="modal-type-pill" class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-brand-500/20 text-brand-400 border border-brand-500/30">Serie</span>
+                <span id="modal-status-pill" class="text-[10px] font-bold px-2 py-0.5 rounded bg-surface-elevated text-slate-300 border border-surface-border">In corso</span>
+                <span id="modal-year" class="text-xs text-slate-400 font-semibold">2023</span>
+                <span id="modal-rating" class="text-xs text-accent font-bold flex items-center gap-1"><i class="fa-solid fa-star"></i> 8.5</span>
+              </div>
+              <h2 id="modal-title" class="text-xl sm:text-2xl font-extrabold text-white leading-tight line-clamp-2">Titolo</h2>
+              <div id="modal-genres" class="flex flex-wrap gap-1.5 mt-2 text-[11px] text-slate-300"></div>
             </div>
-            <h2 id="modal-title" class="text-xl sm:text-2xl font-extrabold text-white leading-tight truncate">Titolo</h2>
-            <div id="modal-genres" class="flex flex-wrap gap-1.5 mt-2 text-[11px] text-slate-300"></div>
           </div>
         </div>
+
+        <div class="p-4 sm:p-6 space-y-4">
+          <div class="flex flex-wrap gap-2 items-center justify-between">
+            <div class="flex items-center gap-2 flex-wrap">
+              <button id="modal-btn-track" onclick="app.toggleItemTrackingFromModal()" class="px-4 py-2 rounded-xl text-sm font-bold bg-brand-500 hover:bg-brand-400 text-slate-950 transition flex items-center gap-2 cursor-pointer tap-highlight-transparent">
+                <i class="fa-solid fa-bookmark"></i> <span id="modal-track-label">Aggiungi alla lista</span>
+              </button>
+              <button id="modal-btn-mark-all" onclick="app.markAllModal()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-surface-elevated hover:bg-surface-border text-slate-300 transition cursor-pointer tap-highlight-transparent">
+                <i class="fa-solid fa-check-double mr-1 text-brand-400"></i> Tutto visto
+              </button>
+              <button id="modal-btn-pause" onclick="app.togglePauseModal()" class="hidden px-3 py-2 rounded-xl text-xs font-semibold bg-surface-elevated hover:bg-surface-border text-amber-400 transition cursor-pointer border border-surface-border tap-highlight-transparent">
+                <i class="fa-solid fa-pause mr-1"></i> <span id="modal-pause-label">Metti in pausa</span>
+              </button>
+            </div>
+            <div class="w-full sm:w-48 text-right">
+              <div class="flex justify-between text-xs text-slate-400 mb-1 font-medium">
+                <span>Avanzamento</span> <span id="modal-progress-percent">0%</span>
+              </div>
+              <div class="w-full h-2 bg-surface-elevated rounded-full overflow-hidden">
+                <div id="modal-progress-fill" class="h-full bg-brand-400 transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <p id="modal-summary" onclick="app.toggleSummaryExpand()" class="text-xs sm:text-sm text-slate-300 line-clamp-3 leading-relaxed border-l-2 border-brand-500 pl-3 cursor-pointer"></p>
+            <button type="button" id="modal-summary-toggle" onclick="app.toggleSummaryExpand()" class="hidden text-[11px] font-semibold text-brand-400 hover:underline mt-1 pl-3 cursor-pointer">Mostra tutto</button>
+          </div>
+
+          <div class="bg-surface-elevated/40 p-3 rounded-xl border border-surface-border/50 text-xs text-slate-400 space-y-1">
+            <div><span class="font-bold text-slate-200">Durata:</span> <span id="modal-runtime-text"></span></div>
+            <div><span class="font-bold text-slate-200">Cast principale:</span> <span id="modal-cast-text">Nessun dato disponibile</span></div>
+          </div>
+        </div>
+
+        <div id="modal-seasons-tabs" class="sticky top-0 z-20 bg-surface/95 backdrop-blur-md border-y border-surface-border px-4 sm:px-6 py-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar empty:hidden"></div>
+
+        <div id="modal-episodes-container" class="p-4 sm:p-6 space-y-2 bg-[#0d1117]"></div>
       </div>
-
-      <div class="p-4 sm:p-6 border-b border-surface-border space-y-4 overflow-y-auto">
-        <div class="flex flex-wrap gap-2 items-center justify-between">
-          <div class="flex items-center gap-2 flex-wrap">
-            <button id="modal-btn-track" onclick="app.toggleItemTrackingFromModal()" class="px-4 py-2 rounded-xl text-sm font-bold bg-brand-500 hover:bg-brand-400 text-slate-950 transition flex items-center gap-2 cursor-pointer">
-              <i class="fa-solid fa-bookmark"></i> <span id="modal-track-label">Aggiungi alla lista</span>
-            </button>
-            <button id="modal-btn-mark-all" onclick="app.markAllModal()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-surface-elevated hover:bg-surface-border text-slate-300 transition cursor-pointer">
-              <i class="fa-solid fa-check-double mr-1 text-brand-400"></i> Tutto visto
-            </button>
-            <button id="modal-btn-pause" onclick="app.togglePauseModal()" class="hidden px-3 py-2 rounded-xl text-xs font-semibold bg-surface-elevated hover:bg-surface-border text-amber-400 transition cursor-pointer border border-surface-border">
-              <i class="fa-solid fa-pause mr-1"></i> <span id="modal-pause-label">Metti in pausa</span>
-            </button>
-          </div>
-          <div class="w-full sm:w-48 text-right">
-            <div class="flex justify-between text-xs text-slate-400 mb-1 font-medium">
-              <span>Avanzamento</span> <span id="modal-progress-percent">0%</span>
-            </div>
-            <div class="w-full h-2 bg-surface-elevated rounded-full overflow-hidden">
-              <div id="modal-progress-fill" class="h-full bg-brand-400 transition-all duration-300" style="width: 0%"></div>
-            </div>
-          </div>
-        </div>
-
-        <p id="modal-summary" class="text-xs sm:text-sm text-slate-300 line-clamp-3 leading-relaxed border-l-2 border-brand-500 pl-3"></p>
-        
-        <div class="bg-surface-elevated/40 p-3 rounded-xl border border-surface-border/50 text-xs text-slate-400 space-y-1">
-          <div><span class="font-bold text-slate-200">Durata:</span> <span id="modal-runtime-text"></span></div>
-          <div><span class="font-bold text-slate-200">Cast principale:</span> <span id="modal-cast-text">Nessun dato disponibile</span></div>
-        </div>
-
-        <div class="pt-2 flex items-center gap-2 overflow-x-auto pb-1" id="modal-seasons-tabs"></div>
-      </div>
-
-      <div id="modal-episodes-container" class="overflow-y-auto p-4 sm:p-6 flex-1 space-y-2 bg-[#0d1117]"></div>
     </div>
   </div>
 
@@ -375,7 +412,7 @@
     <div class="bg-surface rounded-3xl border border-surface-border w-full max-w-md p-6 space-y-5 shadow-2xl overflow-y-auto max-h-[90vh]">
       <div class="flex items-center justify-between border-b border-surface-border pb-3">
         <h3 class="text-lg font-bold text-white flex items-center gap-2"><i class="fa-solid fa-gear text-brand-400"></i> Impostazioni</h3>
-        <button onclick="app.closeDataModal()" class="text-slate-400 hover:text-white cursor-pointer"><i class="fa-solid fa-xmark text-lg"></i></button>
+        <button onclick="app.closeDataModal()" aria-label="Chiudi impostazioni" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-surface-elevated transition cursor-pointer"><i class="fa-solid fa-xmark text-lg"></i></button>
       </div>
 
       <div class="bg-surface-elevated/70 p-4 rounded-2xl border border-surface-border space-y-3">
@@ -383,7 +420,7 @@
           <span class="text-xs font-bold uppercase tracking-wider text-brand-400 flex items-center gap-1.5"><i class="fa-solid fa-key"></i> Chiave TMDb</span>
           <span id="tmdb-badge-modal" class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-700 text-slate-300">Non attiva</span>
         </div>
-        <p class="text-xs text-slate-400 leading-relaxed">Inserisci la tua <b>Chiave API</b> per cercare qualsiasi film al mondo e abilitare la ricerca per Attori.</p>
+        <p class="text-xs text-slate-400 leading-relaxed">Inserisci la tua <b>Chiave API</b> per cercare qualsiasi film al mondo e abilitare la ricerca per Attori/Registi.</p>
         <div class="flex gap-2">
           <input type="text" id="tmdb-api-key-input" placeholder="Incolla chiave TMDb..." class="flex-1 bg-surface border border-surface-border text-white text-xs px-3 py-2 rounded-xl focus:outline-none focus:border-brand-500 font-mono" autocomplete="off">
           <button onclick="app.saveTmdbKey()" class="px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-400 text-slate-950 font-bold text-xs transition cursor-pointer">Salva</button>
@@ -409,9 +446,9 @@
     </div>
   </div>
 
-  <div id="toast" class="fixed bottom-20 md:bottom-8 right-1/2 translate-x-1/2 md:translate-x-0 md:right-8 z-50 bg-surface-card border border-brand-500/40 text-white px-4 py-3 rounded-2xl shadow-xl shadow-black/60 flex items-center gap-3 transition-all duration-300 opacity-0 pointer-events-none translate-y-3">
-    <i id="toast-icon" class="fa-solid fa-circle-check text-brand-400"></i>
-    <span id="toast-message" class="text-xs sm:text-sm font-semibold">Notifica</span>
+  <div id="toast" class="fixed bottom-24 md:bottom-8 right-1/2 translate-x-1/2 md:translate-x-0 md:right-8 z-50 bg-surface-card border border-brand-500/40 text-white px-4 py-3 rounded-2xl shadow-xl shadow-black/60 flex items-center gap-3 transition-all duration-300 opacity-0 pointer-events-none translate-y-3 max-w-[90vw]">
+    <i id="toast-icon" class="fa-solid fa-circle-check text-brand-400 shrink-0"></i>
+    <span id="toast-message" class="text-xs sm:text-sm font-semibold truncate">Notifica</span>
   </div>
 
   <!-- ========================================== -->
@@ -422,20 +459,30 @@
       trackedShows: {},
       tmdbApiKey: '',
       activeTab: 'watchlist',
-      
+
       filterType: 'all',
       filterStatus: 'all',
-      
+      watchlistQuery: '',
+      watchlistSort: 'recent',
+
       searchMode: 'title',
       searchDebounceTimer: null,
-      
+      searchAbortController: null,
+      searchRequestId: 0,
+      searchResultsCache: new Map(),
+
+      discoverLoaded: false,
       discoverCategory: 'smart',
       displayedDiscoverShows: [],
       candidateShowPool: [],
       dismissedIds: new Set(),
-      
+
       selectedModalShow: null,
       selectedModalSeason: 1,
+      summaryExpanded: false,
+      toastTimer: null,
+
+      PLACEHOLDER_POSTER: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 300'%3E%3Crect width='200' height='300' fill='%231f2737'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%2364748b' font-family='sans-serif' font-size='16' font-weight='bold'%3ENo Poster%3C/text%3E%3C/svg%3E",
 
       GENERIC_GENRES: new Set(['Drama', 'Cinema', 'Series']),
       tmdbGenreIds: { 'Action': 28, 'Adventure': 12, 'Animation': 16, 'Comedy': 35, 'Crime': 80, 'Drama': 18, 'Family': 10751, 'Fantasy': 14, 'History': 36, 'Horror': 27, 'Mystery': 9648, 'Sci-Fi': 878, 'Thriller': 53 },
@@ -448,9 +495,78 @@
       ],
       curatedShowIds: [169, 82, 431, 305, 1780, 216, 2993, 31086],
 
+      // ==========================================
+      // =========== HELPER & SICUREZZA ===========
+      // ==========================================
+      escapeHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      },
+
+      escapeJsString(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+          .replace(/\\/g, '\\\\')
+          .replace(/'/g, "\\'")
+          .replace(/"/g, '\\"')
+          .replace(/\r/g, '\\r')
+          .replace(/\n/g, '\\n');
+      },
+
       normalizeTitle(title) {
         if (!title) return '';
-        return title.toLowerCase().replace(/[^\w\s]/gi, '').replace(/\s+/g, ' ').trim();
+        return String(title).toLowerCase().replace(/[^\w\s]/gi, '').replace(/\s+/g, ' ').trim();
+      },
+
+      getDedupKey(item) {
+        const type = item && item.type === 'movie' ? 'movie' : 'series';
+        return `${this.normalizeTitle(item ? item.name : '')}_${type}`;
+      },
+
+      getImageUrl(item) {
+        if (!item || !item.image) return this.PLACEHOLDER_POSTER;
+        if (typeof item.image === 'string') return item.image || this.PLACEHOLDER_POSTER;
+        return item.image.medium || item.image.original || this.PLACEHOLDER_POSTER;
+      },
+
+      async fetchJson(url, signal) {
+        const res = await fetch(url, signal ? { signal } : undefined);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      },
+
+      mapTmdbItem(item, forcedType = null) {
+        const isMovie = forcedType
+          ? forcedType === 'movie'
+          : (item.media_type ? item.media_type === 'movie' : item.title !== undefined);
+        const genres = (item.genre_ids || [])
+          .map(id => this.tmdbGenreMap[id])
+          .filter(Boolean)
+          .filter(g => g !== 'Drama');
+        const dateStr = isMovie ? item.release_date : item.first_air_date;
+        return {
+          id: isMovie ? `tmdb_m_${item.id}` : `tmdb_s_${item.id}`,
+          tmdbId: item.id,
+          type: isMovie ? 'movie' : 'series',
+          name: isMovie ? (item.title || item.original_title || '') : (item.name || item.original_name || ''),
+          image: item.poster_path ? `https://image.tmdb.org/t/p/w500${item.poster_path}` : this.PLACEHOLDER_POSTER,
+          rating: item.vote_average ? Number(item.vote_average).toFixed(1) : '7.5',
+          runtime: isMovie ? 120 : 45,
+          premiered: dateStr ? dateStr.slice(0, 4) : 'N/A',
+          genres: genres.length > 0 ? genres : [isMovie ? 'Cinema' : 'Serie'],
+          summary: item.overview || 'Nessuna trama disponibile.'
+        };
+      },
+
+      syncBodyScrollLock() {
+        const detailsOpen = !document.getElementById('show-details-modal').classList.contains('hidden');
+        const dataOpen = !document.getElementById('data-modal').classList.contains('hidden');
+        document.body.classList.toggle('overflow-hidden', detailsOpen || dataOpen);
       },
 
       init() {
@@ -459,30 +575,39 @@
         this.updateTmdbIndicator();
         this.renderAll();
         this.bindEvents();
-        this.refreshDiscoverFeed(false);
       },
 
       loadFromStorage() {
         try {
           const stored = localStorage.getItem('trackmovie_data_v1') || localStorage.getItem('bingetrack_data_v1');
-          if (stored) this.trackedShows = JSON.parse(stored);
+          if (stored) {
+            const parsed = JSON.parse(stored);
+            this.trackedShows = (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? parsed : {};
+          }
           this.tmdbApiKey = localStorage.getItem('trackmovie_tmdb_key') || '';
-        } catch (e) { this.trackedShows = {}; }
+        } catch (e) {
+          this.trackedShows = {};
+        }
       },
 
       saveToStorage() {
-        localStorage.setItem('trackmovie_data_v1', JSON.stringify(this.trackedShows));
+        try {
+          localStorage.setItem('trackmovie_data_v1', JSON.stringify(this.trackedShows));
+        } catch (e) {
+          this.showToast("Impossibile salvare i dati (memoria piena o bloccata).", "fa-triangle-exclamation");
+        }
         this.updateStats();
-        this.updateWatchlistCounts();
+        this.updateWatchlistCountLabel();
       },
 
       showToast(msg, icon = 'fa-circle-check') {
         const toast = document.getElementById('toast');
-        document.getElementById('toast-icon').className = `fa-solid ${icon} text-brand-400`;
+        document.getElementById('toast-icon').className = `fa-solid ${icon} text-brand-400 shrink-0`;
         document.getElementById('toast-message').textContent = msg;
         toast.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-3');
         toast.classList.add('opacity-100', 'translate-y-0');
-        setTimeout(() => {
+        clearTimeout(this.toastTimer);
+        this.toastTimer = setTimeout(() => {
           toast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-3');
           toast.classList.remove('opacity-100', 'translate-y-0');
         }, 2200);
@@ -494,7 +619,7 @@
       setTab(tabId) {
         this.activeTab = tabId;
         const tabs = ['watchlist', 'search', 'calendar', 'stats', 'discover'];
-        
+
         tabs.forEach(t => {
           const view = document.getElementById(`view-${t}`);
           const navBtn = document.getElementById(`tab-btn-${t}`);
@@ -502,18 +627,34 @@
 
           if (t === tabId) {
             if (view) view.classList.remove('hidden');
-            if (navBtn) navBtn.className = "nav-tab px-4 py-2 rounded-xl font-semibold transition-all flex items-center gap-2 bg-surface-elevated text-brand-400 shadow-sm";
-            if (mobBtn && t !== 'search') mobBtn.className = "flex flex-col items-center gap-1 text-brand-400";
+            if (navBtn) navBtn.className = "nav-tab px-4 py-2 rounded-xl font-semibold transition-all flex items-center gap-2 bg-surface-elevated text-brand-400 shadow-sm cursor-pointer";
+            if (mobBtn) {
+              if (t === 'search') {
+                mobBtn.classList.add('ring-2', 'ring-brand-400/70', 'ring-offset-2', 'ring-offset-[#0b0e14]');
+              } else {
+                mobBtn.className = "flex flex-col items-center gap-1 text-brand-400 tap-highlight-transparent px-2 py-0.5 cursor-pointer";
+              }
+            }
           } else {
             if (view) view.classList.add('hidden');
-            if (navBtn) navBtn.className = "nav-tab px-4 py-2 rounded-xl font-semibold transition-all flex items-center gap-2 text-slate-400 hover:text-slate-200";
-            if (mobBtn && t !== 'search') mobBtn.className = "flex flex-col items-center gap-1 text-slate-400 hover:text-slate-200";
+            if (navBtn) navBtn.className = "nav-tab px-4 py-2 rounded-xl font-semibold transition-all flex items-center gap-2 text-slate-400 hover:text-slate-200 cursor-pointer";
+            if (mobBtn) {
+              if (t === 'search') {
+                mobBtn.classList.remove('ring-2', 'ring-brand-400/70', 'ring-offset-2', 'ring-offset-[#0b0e14]');
+              } else {
+                mobBtn.className = "flex flex-col items-center gap-1 text-slate-400 hover:text-slate-200 tap-highlight-transparent px-2 py-0.5 cursor-pointer";
+              }
+            }
           }
         });
 
         if (tabId === 'stats') this.renderStats();
         if (tabId === 'calendar') this.renderCalendar();
         if (tabId === 'watchlist') this.renderWatchlist();
+        if (tabId === 'discover' && !this.discoverLoaded) {
+          this.discoverLoaded = true;
+          this.refreshDiscoverFeed(false);
+        }
         if (tabId === 'search') {
           const input = document.getElementById('main-search-input');
           if (input) input.focus();
@@ -551,12 +692,75 @@
         this.renderWatchlist();
       },
 
+      handleWatchlistSearch() {
+        const input = document.getElementById('watchlist-search-input');
+        const clearBtn = document.getElementById('watchlist-search-clear-btn');
+        this.watchlistQuery = input ? input.value : '';
+        if (clearBtn) clearBtn.classList.toggle('hidden', !this.watchlistQuery.length);
+        this.renderWatchlist();
+      },
+
+      clearWatchlistSearch() {
+        const input = document.getElementById('watchlist-search-input');
+        const clearBtn = document.getElementById('watchlist-search-clear-btn');
+        if (input) {
+          input.value = '';
+          input.focus();
+        }
+        if (clearBtn) clearBtn.classList.add('hidden');
+        this.watchlistQuery = '';
+        this.renderWatchlist();
+      },
+
+      setWatchlistSort(sortKey) {
+        this.watchlistSort = sortKey || 'recent';
+        this.renderWatchlist();
+      },
+
+      resetWatchlistFilters() {
+        this.watchlistQuery = '';
+        const input = document.getElementById('watchlist-search-input');
+        const clearBtn = document.getElementById('watchlist-search-clear-btn');
+        if (input) input.value = '';
+        if (clearBtn) clearBtn.classList.add('hidden');
+        this.filterType = 'all';
+        this.filterStatus = 'all';
+        document.querySelectorAll('.filter-type').forEach(btn => {
+          btn.classList.remove('bg-brand-500/20', 'text-brand-400', 'border-brand-500/30');
+          btn.classList.add('text-slate-400', 'border-transparent');
+        });
+        document.querySelectorAll('.filter-status').forEach(btn => {
+          btn.classList.remove('bg-brand-500/20', 'text-brand-400', 'border-brand-500/30');
+          btn.classList.add('text-slate-400', 'border-transparent');
+        });
+        const typeAll = document.getElementById('filter-type-all');
+        const statusAll = document.getElementById('filter-status-all');
+        if (typeAll) {
+          typeAll.classList.add('bg-brand-500/20', 'text-brand-400', 'border-brand-500/30');
+          typeAll.classList.remove('text-slate-400', 'border-transparent');
+        }
+        if (statusAll) {
+          statusAll.classList.add('bg-brand-500/20', 'text-brand-400', 'border-brand-500/30');
+          statusAll.classList.remove('text-slate-400', 'border-transparent');
+        }
+        this.renderWatchlist();
+      },
+
+      updateWatchlistCountLabel(shownCount = null) {
+        const el = document.getElementById('watchlist-count-label');
+        if (!el) return;
+        const total = Object.keys(this.trackedShows).length;
+        if (shownCount !== null && shownCount !== total) {
+          el.textContent = `${shownCount} / ${total}`;
+        } else {
+          el.textContent = `${total} ${total === 1 ? 'titolo' : 'titoli'}`;
+        }
+      },
+
       // ==========================================
       // ====== AZIONI RAPIDE DAL MODAL ===========
-      // (metodi aggiunti: mancavano nel codice originale
-      // e i bottoni corrispondenti non facevano nulla)
       // ==========================================
-      toggleItemTrackingFromModal() {
+      async toggleItemTrackingFromModal() {
         if (!this.selectedModalShow) return;
         const idStr = String(this.selectedModalShow.id);
         if (this.trackedShows[idStr]) {
@@ -566,9 +770,10 @@
             this.closeDetailsModal();
           }
         } else {
-          this.trackItem(this.selectedModalShow).then(() => {
-            if (this.selectedModalShow) this.refreshModalView();
-          });
+          const added = await this.trackItem(this.selectedModalShow);
+          if (added && this.selectedModalShow) {
+            this.refreshModalView(true);
+          }
         }
       },
 
@@ -591,11 +796,41 @@
         item.paused = !item.paused;
         this.saveToStorage();
         this.renderWatchlist();
-        this.refreshModalView();
+        this.refreshModalView(true);
         this.showToast(item.paused ? `Serie messa in pausa: ${item.name}` : `Serie ripresa: ${item.name}`, item.paused ? 'fa-pause' : 'fa-play');
       },
 
+      toggleSummaryExpand() {
+        const summaryEl = document.getElementById('modal-summary');
+        const toggleBtn = document.getElementById('modal-summary-toggle');
+        if (!summaryEl || !toggleBtn || toggleBtn.classList.contains('hidden')) return;
+        this.summaryExpanded = !this.summaryExpanded;
+        summaryEl.classList.toggle('line-clamp-3', !this.summaryExpanded);
+        toggleBtn.textContent = this.summaryExpanded ? 'Riduci' : 'Mostra tutto';
+      },
+
       // GESTIONE MINUTAGGIO FILM (IN CORSO)
+      syncMovieMinuteControls(value, total) {
+        const mins = Math.max(0, Math.min(total, parseInt(value, 10) || 0));
+        const input = document.getElementById('movie-minute-input');
+        const slider = document.getElementById('movie-minute-slider');
+        const label = document.getElementById('movie-minute-live-label');
+        if (input && String(input.value) !== String(mins)) input.value = mins;
+        if (slider && String(slider.value) !== String(mins)) slider.value = mins;
+        if (label) label.textContent = `${mins} / ${total} min`;
+      },
+
+      nudgeMovieMinutes(movieId, delta) {
+        const idStr = String(movieId);
+        const movie = this.trackedShows[idStr];
+        if (!movie || movie.type !== 'movie') return;
+        const total = movie.runtime || 120;
+        const input = document.getElementById('movie-minute-input');
+        const base = input ? (parseInt(input.value, 10) || 0) : (movie.currentMinutes || 0);
+        const next = Math.max(0, Math.min(total, base + delta));
+        this.updateMovieProgress(idStr, next);
+      },
+
       updateMovieProgress(movieId, currentMinutes) {
         const idStr = String(movieId);
         const movie = this.trackedShows[idStr];
@@ -609,6 +844,7 @@
         movie.lastActivity = Date.now();
 
         if (mins >= total) {
+          movie.currentMinutes = total;
           movie.watched = true;
           this.showToast(`Film completato: ${movie.name}`, 'fa-circle-check');
         } else if (mins > 0) {
@@ -622,13 +858,65 @@
         this.saveToStorage();
         this.renderWatchlist();
         if (this.selectedModalShow && String(this.selectedModalShow.id) === idStr) {
-          this.refreshModalView();
+          this.refreshModalView(true);
         }
       },
 
       // ==========================================
       // ======= SEZIONE: GESTIONE RICERCA ========
       // ==========================================
+      abortActiveSearch() {
+        if (this.searchAbortController) {
+          this.searchAbortController.abort();
+          this.searchAbortController = null;
+        }
+      },
+
+      updateMainSearchClearBtn() {
+        const input = document.getElementById('main-search-input');
+        const clearBtn = document.getElementById('main-search-clear-btn');
+        if (clearBtn) {
+          clearBtn.classList.toggle('hidden', !input || input.value.length === 0);
+        }
+      },
+
+      renderSearchEmptyPlaceholder() {
+        const container = document.getElementById('main-search-results');
+        if (container) {
+          container.innerHTML = `<div class="md:col-span-2 text-center py-16 text-slate-500 text-sm"><i class="fa-solid fa-keyboard text-4xl mb-3 text-surface-border"></i><br>Digita qualcosa per iniziare la ricerca.</div>`;
+        }
+      },
+
+      handleSearchInput() {
+        this.updateMainSearchClearBtn();
+        this.triggerSearch(false);
+      },
+
+      handleSearchKeydown(event) {
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          this.triggerSearch(true);
+        } else if (event.key === 'Escape') {
+          const input = document.getElementById('main-search-input');
+          if (input && input.value.length > 0) {
+            event.preventDefault();
+            event.stopPropagation();
+            this.clearMainSearch();
+          }
+        }
+      },
+
+      clearMainSearch() {
+        const input = document.getElementById('main-search-input');
+        if (input) input.value = '';
+        this.updateMainSearchClearBtn();
+        clearTimeout(this.searchDebounceTimer);
+        this.abortActiveSearch();
+        this.searchRequestId++;
+        this.renderSearchEmptyPlaceholder();
+        if (input) input.focus();
+      },
+
       setSearchMode(mode) {
         this.searchMode = mode;
         const btnTitle = document.getElementById('search-mode-title');
@@ -636,165 +924,249 @@
         const input = document.getElementById('main-search-input');
 
         if (mode === 'title') {
-          btnTitle.className = "search-mode-btn px-4 py-2 rounded-xl text-sm font-bold transition bg-brand-500 text-slate-950 shadow-sm";
-          btnActor.className = "search-mode-btn px-4 py-2 rounded-xl text-sm font-bold transition bg-surface-elevated text-slate-400 hover:text-white border border-surface-border";
+          btnTitle.className = "search-mode-btn px-4 py-2 rounded-xl text-sm font-bold transition bg-brand-500 text-slate-950 shadow-sm cursor-pointer tap-highlight-transparent";
+          btnActor.className = "search-mode-btn px-4 py-2 rounded-xl text-sm font-bold transition bg-surface-elevated text-slate-400 hover:text-white border border-surface-border cursor-pointer tap-highlight-transparent";
           input.placeholder = "Cerca titoli es. Inception, Breaking Bad...";
         } else {
-          btnActor.className = "search-mode-btn px-4 py-2 rounded-xl text-sm font-bold transition bg-brand-500 text-slate-950 shadow-sm";
-          btnTitle.className = "search-mode-btn px-4 py-2 rounded-xl text-sm font-bold transition bg-surface-elevated text-slate-400 hover:text-white border border-surface-border";
-          input.placeholder = "Cerca attore es. Leonardo DiCaprio...";
+          btnActor.className = "search-mode-btn px-4 py-2 rounded-xl text-sm font-bold transition bg-brand-500 text-slate-950 shadow-sm cursor-pointer tap-highlight-transparent";
+          btnTitle.className = "search-mode-btn px-4 py-2 rounded-xl text-sm font-bold transition bg-surface-elevated text-slate-400 hover:text-white border border-surface-border cursor-pointer tap-highlight-transparent";
+          input.placeholder = "Cerca attore o regista es. Leonardo DiCaprio...";
         }
-        this.triggerSearch();
+        this.triggerSearch(true);
       },
 
-      triggerSearch() {
-        const query = document.getElementById('main-search-input').value;
+      triggerSearch(immediate = false) {
+        clearTimeout(this.searchDebounceTimer);
+        this.abortActiveSearch();
+
+        const input = document.getElementById('main-search-input');
+        const query = input ? input.value : '';
+        this.updateMainSearchClearBtn();
+
         if (!query.trim()) {
-          document.getElementById('main-search-results').innerHTML = `<div class="md:col-span-2 text-center py-16 text-slate-500 text-sm"><i class="fa-solid fa-keyboard text-4xl mb-3 text-surface-border"></i><br>Digita qualcosa per iniziare la ricerca.</div>`;
+          this.searchRequestId++;
+          this.renderSearchEmptyPlaceholder();
           return;
         }
 
-        document.getElementById('main-search-results').innerHTML = `<div class="md:col-span-2 text-center py-12 text-brand-400 text-sm"><i class="fa-solid fa-spinner fa-spin mr-2"></i> Ricerca in corso...</div>`;
-
-        clearTimeout(this.searchDebounceTimer);
-        this.searchDebounceTimer = setTimeout(async () => {
-          let results = [];
-          if (this.searchMode === 'title') {
-            results = await this.searchAll(query);
-          } else {
-            results = await this.searchByActor(query);
-          }
-          this.renderSearchResults(results);
-        }, 400);
-      },
-
-      async searchAll(query) {
-        const qTrim = query.trim();
-        let rawResults = [];
-
-        if (this.tmdbApiKey) {
-          try {
-            const url = `https://api.themoviedb.org/3/search/multi?api_key=${this.tmdbApiKey}&language=it-IT&query=${encodeURIComponent(qTrim)}&include_adult=false`;
-            const res = await fetch(url);
-            if (res.ok) {
-              const data = await res.json();
-              rawResults = (data.results || [])
-                .filter(item => (item.media_type === 'movie' || item.media_type === 'tv') && item.poster_path)
-                .map(item => {
-                  const isMovie = item.media_type === 'movie';
-                  const genres = (item.genre_ids || []).map(id => this.tmdbGenreMap[id]).filter(Boolean).filter(g => g !== 'Drama');
-                  return {
-                    id: isMovie ? `tmdb_m_${item.id}` : `tmdb_s_${item.id}`,
-                    tmdbId: item.id,
-                    type: isMovie ? 'movie' : 'series',
-                    name: isMovie ? (item.title || item.original_title) : (item.name || item.original_name),
-                    image: `https://image.tmdb.org/t/p/w500${item.poster_path}`,
-                    rating: item.vote_average ? item.vote_average.toFixed(1) : '7.5',
-                    runtime: isMovie ? 120 : 45,
-                    premiered: isMovie ? (item.release_date ? item.release_date.slice(0, 4) : 'N/A') : (item.first_air_date ? item.first_air_date.slice(0, 4) : 'N/A'),
-                    genres: genres.length > 0 ? genres : [isMovie ? 'Cinema' : 'Serie'],
-                    summary: item.overview || 'Nessuna trama disponibile.'
-                  };
-                });
-            }
-          } catch (e) {}
+        if (this.searchMode === 'actor' && !this.tmdbApiKey) {
+          this.searchRequestId++;
+          this.renderTmdbRequiredSearchNotice();
+          return;
         }
 
+        const resultsEl = document.getElementById('main-search-results');
+        if (resultsEl) {
+          resultsEl.innerHTML = `<div class="md:col-span-2 text-center py-12 text-brand-400 text-sm"><i class="fa-solid fa-spinner fa-spin mr-2"></i> Ricerca in corso...</div>`;
+        }
+
+        const reqId = ++this.searchRequestId;
+        const runSearch = async () => {
+          const controller = new AbortController();
+          this.searchAbortController = controller;
+          try {
+            if (this.searchMode === 'title') {
+              const results = await this.searchAll(query, controller.signal);
+              if (reqId !== this.searchRequestId) return;
+              this.renderSearchResults(results);
+            } else {
+              const { personName, items } = await this.searchByActor(query, controller.signal);
+              if (reqId !== this.searchRequestId) return;
+              this.renderSearchResults(items, personName);
+            }
+          } catch (e) {
+            if (e && e.name === 'AbortError') return;
+            if (reqId !== this.searchRequestId) return;
+            this.renderSearchResults([]);
+          } finally {
+            if (this.searchAbortController === controller) {
+              this.searchAbortController = null;
+            }
+          }
+        };
+
+        if (immediate) {
+          runSearch();
+        } else {
+          this.searchDebounceTimer = setTimeout(runSearch, 400);
+        }
+      },
+
+      renderTmdbRequiredSearchNotice() {
+        const container = document.getElementById('main-search-results');
+        if (!container) return;
+        container.innerHTML = `
+          <div class="md:col-span-2 bg-surface border border-amber-500/30 rounded-3xl p-6 text-center space-y-3">
+            <div class="w-12 h-12 mx-auto rounded-2xl bg-amber-500/15 text-amber-400 flex items-center justify-center text-xl">
+              <i class="fa-solid fa-key"></i>
+            </div>
+            <h4 class="text-base font-bold text-white">Chiave TMDb richiesta</h4>
+            <p class="text-xs sm:text-sm text-slate-400 max-w-md mx-auto">La ricerca per attore o regista richiede una chiave API TMDb attiva nelle impostazioni.</p>
+            <button onclick="app.openDataModal()" class="px-4 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-400 text-slate-950 font-bold text-xs sm:text-sm transition cursor-pointer tap-highlight-transparent">
+              <i class="fa-solid fa-gear mr-1.5"></i>Configura chiave TMDb
+            </button>
+          </div>
+        `;
+      },
+
+      async searchAll(query, signal) {
+        const qTrim = query.trim();
         const qLower = qTrim.toLowerCase();
         const movieResults = this.curatedMovies.filter(m => m.name.toLowerCase().includes(qLower));
 
-        let seriesResults = [];
-        try {
-          const res = await fetch(`https://api.tvmaze.com/search/shows?q=${encodeURIComponent(qTrim)}`);
-          const list = await res.json();
-          seriesResults = list.map(item => { const s = item.show; s.type = 'series'; return s; });
-        } catch (err) {}
+        const tasks = [
+          this.fetchJson(`https://api.tvmaze.com/search/shows?q=${encodeURIComponent(qTrim)}`, signal)
+        ];
 
-        const combined = [...rawResults, ...movieResults, ...seriesResults];
+        if (this.tmdbApiKey) {
+          tasks.unshift(
+            this.fetchJson(`https://api.themoviedb.org/3/search/multi?api_key=${encodeURIComponent(this.tmdbApiKey)}&language=it-IT&query=${encodeURIComponent(qTrim)}&include_adult=false`, signal)
+          );
+        }
+
+        const settled = await Promise.allSettled(tasks);
+        if (signal && signal.aborted) {
+          const abortErr = new Error('Aborted');
+          abortErr.name = 'AbortError';
+          throw abortErr;
+        }
+
+        let tmdbResults = [];
+        let tvmazeResultObj;
+        if (this.tmdbApiKey) {
+          if (settled[0].status === 'fulfilled' && settled[0].value && Array.isArray(settled[0].value.results)) {
+            tmdbResults = settled[0].value.results
+              .filter(item => (item.media_type === 'movie' || item.media_type === 'tv') && item.poster_path)
+              .map(item => this.mapTmdbItem(item));
+          }
+          tvmazeResultObj = settled[1];
+        } else {
+          tvmazeResultObj = settled[0];
+        }
+
+        let seriesResults = [];
+        if (tvmazeResultObj && tvmazeResultObj.status === 'fulfilled' && Array.isArray(tvmazeResultObj.value)) {
+          seriesResults = tvmazeResultObj.value
+            .filter(entry => entry && entry.show)
+            .map(entry => ({ ...entry.show, id: String(entry.show.id), type: 'series' }));
+        }
+
+        const combined = [...tmdbResults, ...movieResults, ...seriesResults];
         const unique = [];
         const seen = new Set();
         for (const item of combined) {
-          const normKey = `${this.normalizeTitle(item.name)}_${item.type}`;
-          if (!seen.has(normKey)) { seen.add(normKey); unique.push(item); }
+          const normKey = this.getDedupKey(item);
+          if (!seen.has(normKey)) {
+            seen.add(normKey);
+            unique.push(item);
+            this.searchResultsCache.set(String(item.id), item);
+          }
         }
         return unique;
       },
 
-      async searchByActor(query) {
+      async searchByActor(query, signal) {
         if (!this.tmdbApiKey) {
           this.showToast("Ricerca attore disponibile con chiave TMDb attiva.", "fa-triangle-exclamation");
-          return [];
+          return { personName: '', items: [] };
         }
-        try {
-          const personRes = await fetch(`https://api.themoviedb.org/3/search/person?api_key=${this.tmdbApiKey}&language=it-IT&query=${encodeURIComponent(query)}`);
-          const personData = await personRes.json();
-          if (!personData.results || personData.results.length === 0) return [];
-          
-          const personId = personData.results[0].id;
-          const credRes = await fetch(`https://api.themoviedb.org/3/person/${personId}/combined_credits?api_key=${this.tmdbApiKey}&language=it-IT`);
-          const credData = await credRes.json();
-          
-          return (credData.cast || [])
-            .filter(item => (item.media_type === 'movie' || item.media_type === 'tv') && item.poster_path)
-            .sort((a, b) => (b.popularity || 0) - (a.popularity || 0))
-            .map(item => {
-              const isMovie = item.media_type === 'movie';
-              const genres = (item.genre_ids || []).map(id => this.tmdbGenreMap[id]).filter(Boolean).filter(g => g !== 'Drama');
-              return {
-                id: isMovie ? `tmdb_m_${item.id}` : `tmdb_s_${item.id}`,
-                tmdbId: item.id,
-                type: isMovie ? 'movie' : 'series',
-                name: isMovie ? (item.title || item.original_title) : (item.name || item.original_name),
-                image: `https://image.tmdb.org/t/p/w500${item.poster_path}`,
-                rating: item.vote_average ? item.vote_average.toFixed(1) : '7.5',
-                runtime: isMovie ? 120 : 45,
-                premiered: isMovie ? (item.release_date ? item.release_date.slice(0, 4) : 'N/A') : (item.first_air_date ? item.first_air_date.slice(0, 4) : 'N/A'),
-                genres: genres.length > 0 ? genres : [isMovie ? 'Cinema' : 'Serie'],
-                summary: item.overview || 'Nessuna trama disponibile.',
-                character: item.character || ''
-              };
-            });
-        } catch (e) {
-          return [];
+
+        const personData = await this.fetchJson(
+          `https://api.themoviedb.org/3/search/person?api_key=${encodeURIComponent(this.tmdbApiKey)}&language=it-IT&query=${encodeURIComponent(query.trim())}`,
+          signal
+        );
+        if (!personData.results || personData.results.length === 0) {
+          return { personName: '', items: [] };
         }
+
+        const person = personData.results[0];
+        const credData = await this.fetchJson(
+          `https://api.themoviedb.org/3/person/${person.id}/combined_credits?api_key=${encodeURIComponent(this.tmdbApiKey)}&language=it-IT`,
+          signal
+        );
+
+        const creditMap = new Map();
+
+        const processCredit = (raw, roleLabel, isDirector) => {
+          if (!raw || (raw.media_type !== 'movie' && raw.media_type !== 'tv') || !raw.poster_path) return;
+          const mapped = this.mapTmdbItem(raw);
+          const existing = creditMap.get(mapped.id);
+          if (existing) {
+            if (isDirector && !existing.isDirector) {
+              existing.item.character = existing.item.character ? `Regista • ${existing.item.character}` : 'Regista';
+              existing.isDirector = true;
+            }
+            existing.popularity = Math.max(existing.popularity, raw.popularity || 0);
+          } else {
+            mapped.character = roleLabel || '';
+            creditMap.set(mapped.id, { item: mapped, popularity: raw.popularity || 0, isDirector });
+          }
+        };
+
+        (credData.crew || [])
+          .filter(c => c.job === 'Director')
+          .forEach(c => processCredit(c, 'Regista', true));
+
+        (credData.cast || [])
+          .forEach(c => processCredit(c, c.character ? `Ruolo: ${c.character}` : '', false));
+
+        const items = Array.from(creditMap.values())
+          .sort((a, b) => b.popularity - a.popularity)
+          .map(entry => {
+            this.searchResultsCache.set(String(entry.item.id), entry.item);
+            return entry.item;
+          });
+
+        return { personName: person.name || query.trim(), items };
       },
 
-      renderSearchResults(items) {
+      renderSearchResults(items, personName = '') {
         const container = document.getElementById('main-search-results');
-        if (items.length === 0) {
+        if (!container) return;
+
+        if (!items || items.length === 0) {
           container.innerHTML = `<div class="md:col-span-2 text-center py-12 text-slate-400 text-sm">Nessun risultato trovato. Verifica lo spelling.</div>`;
           return;
         }
 
-        container.innerHTML = items.map(item => {
-          const isTracked = !!this.trackedShows[String(item.id)];
-          const isMovie = item.type === 'movie';
-          const imgUrl = item.image ? (item.image.medium || item.image) : 'https://placehold.co/100x150/1f2737/ffffff?text=' + encodeURIComponent(item.name);
-          const year = item.premiered ? item.premiered.slice(0, 4) : 'N/A';
-          const rating = (item.rating && item.rating.average) ? item.rating.average : (item.rating || '7.5');
-          const genreDisplay = (item.genres && item.genres.length > 0) ? item.genres[0] : (isMovie ? 'Cinema' : 'Serie');
+        const headerHtml = personName
+          ? `<div class="md:col-span-2 flex items-center gap-2 px-1 text-xs sm:text-sm text-slate-300 font-semibold"><i class="fa-solid fa-user text-brand-400"></i> Risultati per: <span class="text-white font-bold">${this.escapeHtml(personName)}</span> <span class="text-slate-500 font-normal">(${items.length})</span></div>`
+          : '';
 
-          const roleHtml = item.character ? `<div class="text-[10px] text-brand-400 font-medium truncate mt-1"><i class="fa-solid fa-mask mr-1"></i>Ruolo: ${item.character}</div>` : '';
+        container.innerHTML = headerHtml + items.map(item => {
+          const idStr = String(item.id);
+          const safeIdJs = this.escapeJsString(idStr);
+          const isTracked = !!this.trackedShows[idStr];
+          const isMovie = item.type === 'movie';
+          const imgUrl = this.escapeHtml(this.getImageUrl(item));
+          const safeName = this.escapeHtml(item.name);
+          const year = item.premiered ? this.escapeHtml(String(item.premiered).slice(0, 4)) : 'N/A';
+          const rating = (item.rating && item.rating.average) ? item.rating.average : (item.rating || '7.5');
+          const genreDisplay = this.escapeHtml((item.genres && item.genres.length > 0) ? item.genres[0] : (isMovie ? 'Cinema' : 'Serie'));
+
+          const roleHtml = item.character
+            ? `<div class="text-[10px] text-brand-400 font-medium truncate mt-1"><i class="fa-solid fa-mask mr-1"></i>${this.escapeHtml(item.character)}</div>`
+            : '';
 
           return `
             <div class="bg-surface-elevated/70 p-3 rounded-2xl border border-surface-border flex items-center justify-between gap-3 hover:border-brand-500/40 transition">
-              <div class="flex items-center gap-3 cursor-pointer overflow-hidden flex-1" onclick="app.inspectItemFromSearch('${item.id}', ${isMovie})">
-                <img src="${imgUrl}" class="w-12 h-16 rounded-xl object-cover border border-surface-border flex-shrink-0">
-                <div class="truncate">
+              <div class="flex items-center gap-3 cursor-pointer overflow-hidden flex-1 min-w-0 tap-highlight-transparent" onclick="app.inspectItemFromSearch('${safeIdJs}', ${isMovie})">
+                <img src="${imgUrl}" alt="${safeName}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=app.PLACEHOLDER_POSTER" class="w-12 h-16 rounded-xl object-cover border border-surface-border flex-shrink-0 bg-surface">
+                <div class="truncate min-w-0">
                   <div class="flex items-center gap-2">
-                    <h4 class="font-bold text-slate-100 text-sm truncate">${item.name}</h4>
-                    <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.2 rounded border ${isMovie ? 'bg-amber-500/20 text-amber-300 border-amber-500/30' : 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30'}">${isMovie ? 'Film' : 'Serie'}</span>
+                    <h4 class="font-bold text-slate-100 text-sm truncate">${safeName}</h4>
+                    <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded border shrink-0 ${isMovie ? 'bg-amber-500/20 text-amber-300 border-amber-500/30' : 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30'}">${isMovie ? 'Film' : 'Serie'}</span>
                   </div>
                   <div class="flex items-center gap-2 text-xs text-slate-400 mt-0.5">
                     <span>${year}</span> <span>•</span>
-                    <span class="text-accent font-semibold"><i class="fa-solid fa-star text-[10px]"></i> ${rating}</span> <span>•</span>
+                    <span class="text-accent font-semibold"><i class="fa-solid fa-star text-[10px]"></i> ${this.escapeHtml(rating)}</span> <span>•</span>
                     <span class="truncate">${genreDisplay}</span>
                   </div>
                   ${roleHtml}
                 </div>
               </div>
 
-              <button onclick="app.quickAddOrOpen('${item.id}', ${isMovie}, event)" class="px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 flex-shrink-0 cursor-pointer ${isTracked ? 'bg-surface text-brand-400 border border-brand-500/30' : 'bg-brand-500 hover:bg-brand-400 text-slate-950'}">
+              <button onclick="app.quickAddOrOpen('${safeIdJs}', ${isMovie}, event)" class="px-3.5 py-2.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 flex-shrink-0 cursor-pointer tap-highlight-transparent ${isTracked ? 'bg-surface text-brand-400 border border-brand-500/30' : 'bg-brand-500 hover:bg-brand-400 text-slate-950'}">
                 <i class="fa-solid ${isTracked ? 'fa-check' : 'fa-plus'}"></i>
                 <span class="hidden sm:inline">${isTracked ? 'In Lista' : 'Aggiungi'}</span>
               </button>
@@ -808,8 +1180,9 @@
         if (this.trackedShows[idStr]) {
           this.openItemModalById(idStr);
         } else {
-          const dummyItem = { id: idStr, type: isMovieType ? 'movie' : 'series' };
-          const full = await this.fetchItemDetails(dummyItem);
+          const cached = this.searchResultsCache.get(idStr);
+          const baseItem = cached ? { ...cached } : { id: idStr, type: isMovieType ? 'movie' : 'series' };
+          const full = await this.fetchItemDetails(baseItem);
           if (full) this.openItemModalExternal(full);
         }
       },
@@ -822,18 +1195,26 @@
         }
 
         const btn = event ? event.currentTarget : null;
+        const originalClass = btn ? btn.className : '';
+        const originalHtml = btn ? btn.innerHTML : '';
         if (btn) {
           btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span class="hidden sm:inline">Aggiunta...</span>`;
           btn.disabled = true;
         }
 
-        const dummyItem = { id: idStr, type: isMovieType ? 'movie' : 'series' };
-        await this.trackItem(dummyItem);
+        const cached = this.searchResultsCache.get(idStr);
+        const baseItem = cached ? { ...cached } : { id: idStr, type: isMovieType ? 'movie' : 'series' };
+        const added = await this.trackItem(baseItem);
 
         if (btn) {
           btn.disabled = false;
-          btn.className = "px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 flex-shrink-0 cursor-pointer bg-surface text-brand-400 border border-brand-500/30";
-          btn.innerHTML = `<i class="fa-solid fa-check"></i><span class="hidden sm:inline">In Lista</span>`;
+          if (added || this.trackedShows[idStr]) {
+            btn.className = "px-3.5 py-2.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 flex-shrink-0 cursor-pointer tap-highlight-transparent bg-surface text-brand-400 border border-brand-500/30";
+            btn.innerHTML = `<i class="fa-solid fa-check"></i><span class="hidden sm:inline">In Lista</span>`;
+          } else {
+            btn.className = originalClass;
+            btn.innerHTML = originalHtml;
+          }
         }
       },
 
@@ -852,12 +1233,24 @@
       async fetchItemDetails(item) {
         const idStr = String(item.id);
 
+        if (idStr.startsWith('m_')) {
+          const curated = this.curatedMovies.find(m => String(m.id) === idStr);
+          if (curated) {
+            return {
+              ...curated,
+              currentMinutes: 0,
+              watched: false,
+              lastActivity: Date.now(),
+              addedAt: Date.now()
+            };
+          }
+        }
+
         if (idStr.startsWith('tmdb_s_') && this.tmdbApiKey) {
           const rawId = item.tmdbId || idStr.replace('tmdb_s_', '');
           try {
-            const res = await fetch(`https://api.themoviedb.org/3/tv/${rawId}?api_key=${this.tmdbApiKey}&language=it-IT&append_to_response=credits`);
-            const tv = await res.json();
-            
+            const tv = await this.fetchJson(`https://api.themoviedb.org/3/tv/${rawId}?api_key=${encodeURIComponent(this.tmdbApiKey)}&language=it-IT&append_to_response=credits`);
+
             const seasons = {};
             const realSeasons = (tv.seasons || []).filter(s => s.season_number > 0);
             for (const s of realSeasons) {
@@ -884,12 +1277,12 @@
               id: idStr,
               type: 'series',
               name: tv.name || item.name,
-              image: tv.poster_path ? `https://image.tmdb.org/t/p/w500${tv.poster_path}` : item.image,
+              image: tv.poster_path ? `https://image.tmdb.org/t/p/w500${tv.poster_path}` : this.getImageUrl(item),
               rating: tv.vote_average ? tv.vote_average.toFixed(1) : (item.rating || '7.5'),
               runtime: (tv.episode_run_time && tv.episode_run_time[0]) || 45,
-              premiered: tv.first_air_date ? tv.first_air_date.slice(0, 4) : 'N/A',
+              premiered: tv.first_air_date ? tv.first_air_date.slice(0, 4) : (item.premiered || 'N/A'),
               status: tv.status || 'In corso',
-              genres: cleanGenres.length > 0 ? cleanGenres : ['Serie'],
+              genres: cleanGenres.length > 0 ? cleanGenres : (item.genres || ['Serie']),
               summary: tv.overview || item.summary || 'Nessuna trama.',
               cast: castList,
               seasons: seasons,
@@ -904,8 +1297,7 @@
         if (idStr.startsWith('tmdb_m_') && this.tmdbApiKey) {
           const rawId = item.tmdbId || idStr.replace('tmdb_m_', '');
           try {
-            const res = await fetch(`https://api.themoviedb.org/3/movie/${rawId}?api_key=${this.tmdbApiKey}&language=it-IT&append_to_response=credits`);
-            const mov = await res.json();
+            const mov = await this.fetchJson(`https://api.themoviedb.org/3/movie/${rawId}?api_key=${encodeURIComponent(this.tmdbApiKey)}&language=it-IT&append_to_response=credits`);
             const cleanGenres = (mov.genres || []).map(g => g.name).filter(g => !this.GENERIC_GENRES.has(g));
             const castList = (mov.credits && mov.credits.cast) ? mov.credits.cast.slice(0, 5).map(c => c.name) : [];
 
@@ -913,11 +1305,11 @@
               id: idStr,
               type: 'movie',
               name: mov.title || item.name,
-              image: mov.poster_path ? `https://image.tmdb.org/t/p/w500${mov.poster_path}` : item.image,
+              image: mov.poster_path ? `https://image.tmdb.org/t/p/w500${mov.poster_path}` : this.getImageUrl(item),
               rating: mov.vote_average ? mov.vote_average.toFixed(1) : (item.rating || '7.5'),
               runtime: mov.runtime || 120,
-              premiered: mov.release_date ? mov.release_date.slice(0, 4) : 'N/A',
-              genres: cleanGenres.length > 0 ? cleanGenres : ['Cinema'],
+              premiered: mov.release_date ? mov.release_date.slice(0, 4) : (item.premiered || 'N/A'),
+              genres: cleanGenres.length > 0 ? cleanGenres : (item.genres || ['Cinema']),
               summary: mov.overview || item.summary || 'Nessuna trama disponibile.',
               cast: castList,
               currentMinutes: 0,
@@ -928,10 +1320,9 @@
           } catch (e) {}
         }
 
-        if (item.type === 'series') {
+        if (item.type === 'series' && !idStr.startsWith('tmdb_')) {
           try {
-            const res = await fetch(`https://api.tvmaze.com/shows/${item.id}?embed[]=episodes&embed[]=cast`);
-            const fullData = await res.json();
+            const fullData = await this.fetchJson(`https://api.tvmaze.com/shows/${encodeURIComponent(idStr)}?embed[]=episodes&embed[]=cast`);
             const seasons = {};
             const episodesList = (fullData._embedded && fullData._embedded.episodes) ? fullData._embedded.episodes : [];
             episodesList.forEach(ep => {
@@ -956,7 +1347,7 @@
               id: String(fullData.id),
               type: 'series',
               name: fullData.name,
-              image: fullData.image ? (fullData.image.original || fullData.image.medium) : item.image,
+              image: fullData.image ? (fullData.image.original || fullData.image.medium) : this.getImageUrl(item),
               rating: fullData.rating && fullData.rating.average ? fullData.rating.average : 7.8,
               runtime: fullData.runtime || 45,
               premiered: fullData.premiered ? fullData.premiered.slice(0, 4) : 'N/A',
@@ -973,66 +1364,131 @@
           } catch (e) {}
         }
 
-        return item;
+        const cached = this.searchResultsCache.get(idStr);
+        if (cached && !item.name) {
+          return {
+            ...cached,
+            currentMinutes: cached.type === 'movie' ? 0 : undefined,
+            watched: cached.type === 'movie' ? false : undefined,
+            watchedEpisodes: cached.type === 'series' ? {} : undefined,
+            paused: cached.type === 'series' ? false : undefined,
+            lastActivity: Date.now(),
+            addedAt: Date.now()
+          };
+        }
+
+        return item.name ? item : null;
       },
 
       async trackItem(itemData) {
-        const normNew = this.normalizeTitle(itemData.name);
-        const alreadyExists = Object.values(this.trackedShows).some(s => this.normalizeTitle(s.name) === normNew);
-        if (alreadyExists) {
+        if (!itemData || !itemData.id) return false;
+        const idStr = String(itemData.id);
+        if (this.trackedShows[idStr]) {
           this.showToast("Questo titolo è già nella tua lista!", "fa-info");
-          return;
+          return false;
         }
 
-        const fullItem = await this.fetchItemDetails(itemData);
-        if (!fullItem) return;
+        const needsDetails = !itemData.name || (itemData.type !== 'movie' && !itemData.seasons);
+        const fullItem = needsDetails ? await this.fetchItemDetails(itemData) : { ...itemData };
+        if (!fullItem || !fullItem.name) {
+          this.showToast("Impossibile recuperare i dettagli del titolo.", "fa-triangle-exclamation");
+          return false;
+        }
+
+        const dedupNew = this.getDedupKey(fullItem);
+        const alreadyExists = Object.values(this.trackedShows).some(s => this.getDedupKey(s) === dedupNew);
+        if (alreadyExists) {
+          this.showToast("Questo titolo è già nella tua lista!", "fa-info");
+          return false;
+        }
+
+        if (!fullItem.lastActivity) fullItem.lastActivity = Date.now();
+        if (!fullItem.addedAt) fullItem.addedAt = Date.now();
+        if (fullItem.type === 'movie') {
+          if (fullItem.currentMinutes === undefined) fullItem.currentMinutes = 0;
+          if (fullItem.watched === undefined) fullItem.watched = false;
+        } else {
+          if (!fullItem.watchedEpisodes) fullItem.watchedEpisodes = {};
+          if (fullItem.paused === undefined) fullItem.paused = false;
+        }
 
         this.trackedShows[String(fullItem.id)] = fullItem;
         this.saveToStorage();
         this.renderWatchlist();
         this.showToast(`Aggiunto: ${fullItem.name}`, 'fa-plus');
+        return true;
       },
 
       // ==========================================
       // ======== GESTIONE POP-UP (MODAL) =========
       // ==========================================
+      getInitialSeasonForShow(item) {
+        if (!item || item.type === 'movie' || !item.seasons) return 1;
+        const seasonNums = Object.keys(item.seasons).map(Number).sort((a, b) => a - b);
+        if (seasonNums.length === 0) return 1;
+        const nextEp = this.getNextEpisodeToWatch(item);
+        if (nextEp && seasonNums.includes(Number(nextEp.season))) {
+          return Number(nextEp.season);
+        }
+        return seasonNums[seasonNums.length - 1];
+      },
+
       openItemModalById(itemId) {
         const item = this.trackedShows[String(itemId)];
         if (!item) return;
-        item.lastActivity = Date.now();
-        this.saveToStorage();
         this.selectedModalShow = item;
-        this.selectedModalSeason = 1;
-        this.refreshModalView();
+        this.selectedModalSeason = this.getInitialSeasonForShow(item);
+        this.summaryExpanded = false;
+        this.refreshModalView(false);
+        const scrollBody = document.getElementById('modal-scroll-body');
+        if (scrollBody) scrollBody.scrollTop = 0;
         document.getElementById('show-details-modal').classList.remove('hidden');
+        this.syncBodyScrollLock();
       },
 
       openItemModalExternal(itemData) {
         this.selectedModalShow = itemData;
-        this.selectedModalSeason = 1;
-        this.refreshModalView();
+        this.selectedModalSeason = this.getInitialSeasonForShow(itemData);
+        this.summaryExpanded = false;
+        this.refreshModalView(false);
+        const scrollBody = document.getElementById('modal-scroll-body');
+        if (scrollBody) scrollBody.scrollTop = 0;
         document.getElementById('show-details-modal').classList.remove('hidden');
+        this.syncBodyScrollLock();
       },
 
       closeDetailsModal() {
         document.getElementById('show-details-modal').classList.add('hidden');
         this.selectedModalShow = null;
+        this.syncBodyScrollLock();
       },
 
-      refreshModalView() {
+      refreshModalView(preserveScroll = false) {
         const item = this.selectedModalShow;
         if (!item) return;
 
+        const scrollBody = document.getElementById('modal-scroll-body');
+        const prevScrollTop = (preserveScroll && scrollBody) ? scrollBody.scrollTop : 0;
+
         const idStr = String(item.id);
+        const safeIdJs = this.escapeJsString(idStr);
         const isTracked = !!this.trackedShows[idStr];
         const currentData = isTracked ? this.trackedShows[idStr] : item;
         const isMovie = currentData.type === 'movie';
+        const imgUrl = this.getImageUrl(currentData);
+
+        const hero = document.getElementById('modal-hero');
+        if (hero) {
+          hero.style.backgroundImage = imgUrl && imgUrl !== this.PLACEHOLDER_POSTER
+            ? `url("${imgUrl.replace(/"/g, '%22')}")`
+            : 'none';
+        }
 
         document.getElementById('modal-title').textContent = currentData.name;
-        document.getElementById('modal-poster').src = currentData.image;
-        document.getElementById('modal-rating').innerHTML = `<i class="fa-solid fa-star"></i> ${currentData.rating}`;
+        document.getElementById('modal-poster').src = imgUrl;
+        document.getElementById('modal-rating').innerHTML = `<i class="fa-solid fa-star"></i> ${this.escapeHtml(currentData.rating)}`;
         document.getElementById('modal-year').textContent = currentData.premiered;
-        
+
         const typePill = document.getElementById('modal-type-pill');
         typePill.textContent = isMovie ? 'Film' : 'Serie TV';
         typePill.className = `text-[10px] font-extrabold uppercase px-2 py-0.5 rounded border ${isMovie ? 'bg-amber-500/20 text-amber-400 border-amber-500/30' : 'bg-cyan-500/20 text-cyan-400 border-cyan-500/30'}`;
@@ -1059,21 +1515,32 @@
           statusPill.className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-surface-elevated text-slate-300 border border-surface-border';
         }
 
-        document.getElementById('modal-summary').textContent = currentData.summary;
+        const summaryEl = document.getElementById('modal-summary');
+        const summaryToggle = document.getElementById('modal-summary-toggle');
+        const summaryText = currentData.summary || 'Nessuna trama disponibile.';
+        summaryEl.textContent = summaryText;
+        summaryEl.classList.toggle('line-clamp-3', !this.summaryExpanded);
+        if (summaryToggle) {
+          const isLong = summaryText.length > 160;
+          summaryToggle.classList.toggle('hidden', !isLong);
+          summaryToggle.textContent = this.summaryExpanded ? 'Riduci' : 'Mostra tutto';
+        }
 
         const runtimeText = currentData.runtime ? `${currentData.runtime} min ${isMovie ? '' : '(media episodio)'}` : 'Sconosciuta';
         document.getElementById('modal-runtime-text').textContent = runtimeText;
-        
+
         const castStr = (currentData.cast && currentData.cast.length > 0) ? currentData.cast.join(', ') : 'Nessun dato disponibile';
         document.getElementById('modal-cast-text').textContent = castStr;
 
-        document.getElementById('modal-genres').innerHTML = (currentData.genres || []).map(g => `<span class="bg-surface-elevated px-2 py-0.5 rounded border border-surface-border">${g}</span>`).join('');
+        document.getElementById('modal-genres').innerHTML = (currentData.genres || [])
+          .map(g => `<span class="bg-surface-elevated px-2 py-0.5 rounded border border-surface-border">${this.escapeHtml(g)}</span>`)
+          .join('');
 
         if (isMovie) {
           const curMins = currentData.currentMinutes || 0;
           const totMins = currentData.runtime || 120;
-          document.getElementById('modal-progress-percent').textContent = currentData.watched 
-            ? '100% (Visto)' 
+          document.getElementById('modal-progress-percent').textContent = currentData.watched
+            ? '100% (Visto)'
             : (curMins > 0 ? `${progress.percent}% (${curMins}/${totMins} min)` : '0% (Non iniziato)');
         } else {
           document.getElementById('modal-progress-percent').textContent = `${progress.percent}% (${progress.watched}/${progress.total})`;
@@ -1082,10 +1549,10 @@
 
         const trackBtn = document.getElementById('modal-btn-track');
         if (isTracked) {
-          trackBtn.className = "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-rose-500/20 text-rose-400 border border-rose-500/30 hover:bg-rose-500/30 transition flex items-center gap-2 cursor-pointer";
+          trackBtn.className = "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-rose-500/20 text-rose-400 border border-rose-500/30 hover:bg-rose-500/30 transition flex items-center gap-2 cursor-pointer tap-highlight-transparent";
           document.getElementById('modal-track-label').textContent = "Rimuovi dalla lista";
         } else {
-          trackBtn.className = "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-brand-500 hover:bg-brand-400 text-slate-950 transition flex items-center gap-2 cursor-pointer";
+          trackBtn.className = "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-brand-500 hover:bg-brand-400 text-slate-950 transition flex items-center gap-2 cursor-pointer tap-highlight-transparent";
           document.getElementById('modal-track-label').textContent = "Aggiungi alla lista";
         }
 
@@ -1099,7 +1566,7 @@
           seasonsTabsContainer.innerHTML = '';
           markAllBtn.classList.add('hidden');
           pauseBtn.classList.add('hidden');
-          
+
           const curMins = currentData.currentMinutes || 0;
           const totMins = currentData.runtime || 120;
 
@@ -1107,7 +1574,7 @@
             <div class="py-6 px-4 bg-surface/50 rounded-2xl border border-surface-border flex flex-col items-center justify-center gap-4 text-center">
               <i class="fa-solid fa-film text-4xl text-amber-400"></i>
               <div>
-                <h4 class="text-base font-bold text-white">${currentData.name}</h4>
+                <h4 class="text-base font-bold text-white">${this.escapeHtml(currentData.name)}</h4>
                 <p class="text-xs text-slate-400 mt-0.5">Durata totale: ${totMins} minuti</p>
               </div>
 
@@ -1115,35 +1582,48 @@
                 <div class="w-full max-w-sm bg-surface-elevated/70 p-4 rounded-xl border border-surface-border space-y-3">
                   <div class="flex items-center justify-between text-xs font-bold text-slate-300">
                     <span><i class="fa-solid fa-clock mr-1 text-brand-400"></i> Minutaggio raggiunto:</span>
-                    <span class="text-brand-400">${curMins} / ${totMins} min</span>
+                    <span id="movie-minute-live-label" class="text-brand-400">${curMins} / ${totMins} min</span>
                   </div>
-                  
+
+                  <input type="range" id="movie-minute-slider" min="0" max="${totMins}" value="${Math.min(curMins, totMins)}"
+                    oninput="app.syncMovieMinuteControls(this.value, ${totMins})"
+                    onchange="app.updateMovieProgress('${safeIdJs}', this.value)"
+                    class="w-full accent-cyan-400 cursor-pointer">
+
                   <div class="flex items-center gap-2">
-                    <input type="number" id="movie-minute-input" min="0" max="${totMins}" value="${curMins}" 
-                      placeholder="Minuto es. 45" 
-                      class="flex-1 bg-surface border border-surface-border text-white text-xs px-3 py-2 rounded-xl focus:outline-none focus:border-brand-500">
-                    <button onclick="app.updateMovieProgress('${currentData.id}', document.getElementById('movie-minute-input').value)" 
-                      class="px-4 py-2 bg-brand-500 hover:bg-brand-400 text-slate-950 font-bold text-xs rounded-xl transition cursor-pointer">
+                    <input type="number" id="movie-minute-input" min="0" max="${totMins}" value="${curMins}"
+                      oninput="app.syncMovieMinuteControls(this.value, ${totMins})"
+                      onkeydown="if(event.key==='Enter'){ event.preventDefault(); app.updateMovieProgress('${safeIdJs}', this.value); }"
+                      placeholder="Minuto es. 45"
+                      class="flex-1 min-w-0 bg-surface border border-surface-border text-white text-xs px-3 py-2.5 rounded-xl focus:outline-none focus:border-brand-500">
+                    <button onclick="app.updateMovieProgress('${safeIdJs}', document.getElementById('movie-minute-input').value)"
+                      class="px-4 py-2.5 bg-brand-500 hover:bg-brand-400 text-slate-950 font-bold text-xs rounded-xl transition cursor-pointer tap-highlight-transparent">
                       Salva
                     </button>
                     ${curMins > 0 ? `
-                      <button onclick="app.updateMovieProgress('${currentData.id}', 0)" title="Azzera minutaggio" 
-                        class="px-3 py-2 bg-surface hover:bg-slate-700 text-slate-400 hover:text-white text-xs rounded-xl transition cursor-pointer border border-surface-border">
+                      <button onclick="app.updateMovieProgress('${safeIdJs}', 0)" title="Azzera minutaggio" aria-label="Azzera minutaggio"
+                        class="px-3 py-2.5 bg-surface hover:bg-slate-700 text-slate-400 hover:text-white text-xs rounded-xl transition cursor-pointer border border-surface-border tap-highlight-transparent">
                         <i class="fa-solid fa-rotate-left"></i>
                       </button>
                     ` : ''}
                   </div>
+
+                  <div class="flex items-center justify-center gap-2">
+                    <button onclick="app.nudgeMovieMinutes('${safeIdJs}', 15)" class="px-3 py-1.5 rounded-lg bg-surface hover:bg-surface-border border border-surface-border text-xs font-semibold text-slate-200 transition cursor-pointer tap-highlight-transparent">+15m</button>
+                    <button onclick="app.nudgeMovieMinutes('${safeIdJs}', 30)" class="px-3 py-1.5 rounded-lg bg-surface hover:bg-surface-border border border-surface-border text-xs font-semibold text-slate-200 transition cursor-pointer tap-highlight-transparent">+30m</button>
+                  </div>
                 </div>
 
                 <div class="pt-1">
-                  <button onclick="app.toggleMovieWatched('${currentData.id}')" class="px-5 py-2.5 rounded-xl font-bold text-xs transition flex items-center gap-2 cursor-pointer ${currentData.watched ? 'bg-emerald-500 text-slate-950' : 'bg-surface-elevated border border-surface-border text-slate-200 hover:text-white'}">
-                    <i class="fa-solid ${currentData.watched ? 'fa-check' : 'fa-play'}"></i> 
+                  <button onclick="app.toggleMovieWatched('${safeIdJs}')" class="px-5 py-2.5 rounded-xl font-bold text-xs transition flex items-center gap-2 cursor-pointer tap-highlight-transparent ${currentData.watched ? 'bg-emerald-500 text-slate-950' : 'bg-surface-elevated border border-surface-border text-slate-200 hover:text-white'}">
+                    <i class="fa-solid ${currentData.watched ? 'fa-check' : 'fa-play'}"></i>
                     <span>${currentData.watched ? 'Film già visto' : 'Segna come interamente visto'}</span>
                   </button>
                 </div>
               ` : `<p class="text-xs text-slate-500">Aggiungi il film alla lista per registrarne i progressi.</p>`}
             </div>
           `;
+          if (preserveScroll && scrollBody) scrollBody.scrollTop = prevScrollTop;
           return;
         }
 
@@ -1152,7 +1632,7 @@
         if (isTracked) {
           pauseBtn.classList.remove('hidden');
           pauseLabel.textContent = currentData.paused ? 'Riprendi serie' : 'Metti in pausa';
-          pauseBtn.className = `px-3 py-2 rounded-xl text-xs font-semibold transition cursor-pointer border ${currentData.paused ? 'bg-amber-500 text-slate-950 border-amber-400 font-bold' : 'bg-surface-elevated hover:bg-surface-border text-amber-400 border-surface-border'}`;
+          pauseBtn.className = `px-3 py-2 rounded-xl text-xs font-semibold transition cursor-pointer border tap-highlight-transparent ${currentData.paused ? 'bg-amber-500 text-slate-950 border-amber-400 font-bold' : 'bg-surface-elevated hover:bg-surface-border text-amber-400 border-surface-border'}`;
         } else {
           pauseBtn.classList.add('hidden');
         }
@@ -1162,40 +1642,46 @@
 
         seasonsTabsContainer.innerHTML = seasonNums.map(sNum => {
           const isActive = sNum === this.selectedModalSeason;
-          return `<button onclick="app.selectSeasonTab(${sNum})" class="px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer ${isActive ? 'bg-brand-500 text-slate-950 shadow' : 'bg-surface-elevated text-slate-400 hover:text-white border border-surface-border'}">Stagione ${sNum}</button>`;
+          return `<button onclick="app.selectSeasonTab(${sNum})" class="px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition cursor-pointer tap-highlight-transparent ${isActive ? 'bg-brand-500 text-slate-950 shadow' : 'bg-surface-elevated text-slate-400 hover:text-white border border-surface-border'}">Stagione ${sNum}</button>`;
         }).join('');
 
         const activeEps = (currentData.seasons && currentData.seasons[this.selectedModalSeason]) || [];
         if (activeEps.length === 0) {
           epContainer.innerHTML = `<p class="text-xs text-slate-500 py-6 text-center">Nessun episodio registrato.</p>`;
+          if (preserveScroll && scrollBody) scrollBody.scrollTop = prevScrollTop;
           return;
         }
 
         const allSeasonWatched = activeEps.every(ep => currentData.watchedEpisodes && currentData.watchedEpisodes[String(ep.id)]);
-        let epHTML = `<div class="flex items-center justify-between pb-3 mb-2 border-b border-surface-border/60"><span class="text-xs font-bold text-slate-300">Episodi Stagione ${this.selectedModalSeason} (${activeEps.length})</span>${isTracked ? `<button onclick="app.markSeasonWatched('${currentData.id}', ${this.selectedModalSeason}, ${!allSeasonWatched})" class="text-xs font-semibold text-brand-400 hover:underline cursor-pointer"><i class="fa-solid fa-check mr-1"></i> ${allSeasonWatched ? 'Deseleziona stagione' : 'Segna stagione vista'}</button>` : ''}</div>`;
+        let epHTML = `<div class="flex items-center justify-between gap-2 pb-3 mb-2 border-b border-surface-border/60"><span class="text-xs font-bold text-slate-300">Episodi Stagione ${this.selectedModalSeason} (${activeEps.length})</span>${isTracked ? `<button onclick="app.markSeasonWatched('${safeIdJs}', ${this.selectedModalSeason}, ${!allSeasonWatched})" class="text-xs font-semibold text-brand-400 hover:underline cursor-pointer tap-highlight-transparent"><i class="fa-solid fa-check mr-1"></i> ${allSeasonWatched ? 'Deseleziona stagione' : 'Segna stagione vista'}</button>` : ''}</div>`;
 
         epHTML += activeEps.map(ep => {
           const epKey = String(ep.id);
+          const safeEpJs = this.escapeJsString(epKey);
           const isWatched = !!(currentData.watchedEpisodes && currentData.watchedEpisodes[epKey]);
           return `
             <div class="flex items-center justify-between gap-3 p-3 rounded-xl border transition ${isWatched ? 'bg-surface/50 border-surface-border opacity-70' : 'bg-surface border-surface-border/80 hover:border-brand-500/40'}">
-              <div class="flex items-center gap-3">
-                <span class="text-xs font-bold ${isWatched ? 'text-brand-400' : 'text-slate-500'} w-7 text-center">E${ep.number}</span>
-                <div>
-                  <h5 class="text-sm font-bold ${isWatched ? 'line-through text-slate-400' : 'text-slate-100'}">${ep.name}</h5>
-                  <span class="text-[11px] text-slate-500">${ep.runtime || 45} min ${ep.airdate ? '• ' + ep.airdate : ''}</span>
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="text-xs font-bold shrink-0 ${isWatched ? 'text-brand-400' : 'text-slate-500'} w-8 text-center">E${ep.number}</span>
+                <div class="min-w-0">
+                  <h5 class="text-sm font-bold truncate ${isWatched ? 'line-through text-slate-400' : 'text-slate-100'}">${this.escapeHtml(ep.name)}</h5>
+                  <span class="text-[11px] text-slate-500">${ep.runtime || 45} min ${ep.airdate ? '• ' + this.escapeHtml(ep.airdate) : ''}</span>
                 </div>
               </div>
-              ${isTracked ? `<button onclick="app.toggleEpisode('${currentData.id}', '${ep.id}')" class="w-8 h-8 rounded-lg flex items-center justify-center transition cursor-pointer ${isWatched ? 'bg-brand-500 text-slate-950 font-bold' : 'bg-surface-elevated text-slate-400 hover:text-white border border-surface-border'}"><i class="fa-solid ${isWatched ? 'fa-check' : 'fa-plus'}"></i></button>` : `<button onclick="app.quickAddOrOpen('${currentData.id}', false)" class="text-xs text-brand-400 font-semibold hover:underline cursor-pointer">Aggiungi</button>`}
+              ${isTracked
+                ? `<button onclick="app.toggleEpisode('${safeIdJs}', '${safeEpJs}')" aria-label="${isWatched ? 'Segna come non visto' : 'Segna come visto'}" class="w-10 h-10 shrink-0 rounded-xl flex items-center justify-center transition cursor-pointer tap-highlight-transparent active:scale-90 ${isWatched ? 'bg-brand-500 text-slate-950 font-bold' : 'bg-surface-elevated text-slate-400 hover:text-white border border-surface-border'}"><i class="fa-solid ${isWatched ? 'fa-check' : 'fa-plus'}"></i></button>`
+                : `<button onclick="app.quickAddOrOpen('${safeIdJs}', false, event)" class="text-xs text-brand-400 font-semibold hover:underline shrink-0 cursor-pointer tap-highlight-transparent">Aggiungi</button>`}
             </div>
           `;
         }).join('');
         epContainer.innerHTML = epHTML;
+
+        if (preserveScroll && scrollBody) scrollBody.scrollTop = prevScrollTop;
       },
 
       selectSeasonTab(seasonNum) {
         this.selectedModalSeason = seasonNum;
-        this.refreshModalView();
+        this.refreshModalView(false);
       },
 
       // ==========================================
@@ -1225,13 +1711,15 @@
         }
 
         let total = 0;
-        Object.values(item.seasons || {}).forEach(eps => total += eps.length);
-        const watched = Object.keys(item.watchedEpisodes || {}).length;
-        const percent = total > 0 ? Math.round((watched / total) * 100) : 0;
-        
+        Object.values(item.seasons || {}).forEach(eps => {
+          if (Array.isArray(eps)) total += eps.length;
+        });
+        const watched = Object.values(item.watchedEpisodes || {}).filter(Boolean).length;
+        const percent = total > 0 ? Math.min(100, Math.round((watched / total) * 100)) : 0;
+
         let status = 'watching';
         if (watched === 0) status = 'plan';
-        else if (watched === total && total > 0) status = 'finished';
+        else if (watched >= total && total > 0) status = 'finished';
         else if (item.paused) status = 'paused';
 
         return { watched, total, percent, status };
@@ -1241,7 +1729,7 @@
         if (show.type === 'movie' || !show.seasons) return null;
         const sortedSeasons = Object.keys(show.seasons).map(Number).sort((a, b) => a - b);
         for (const s of sortedSeasons) {
-          const eps = show.seasons[s];
+          const eps = show.seasons[s] || [];
           for (const ep of eps) {
             const epKey = String(ep.id);
             if (!show.watchedEpisodes || !show.watchedEpisodes[epKey]) return ep;
@@ -1254,28 +1742,56 @@
         const grid = document.getElementById('tracked-shows-grid');
         const empty = document.getElementById('watchlist-empty-state');
         const nextUpContainer = document.getElementById('next-up-container');
-        
+
         const itemIds = Object.keys(this.trackedShows);
         if (itemIds.length === 0) {
           grid.innerHTML = '';
           nextUpContainer.innerHTML = '';
           empty.classList.remove('hidden');
+          this.updateWatchlistCountLabel(0);
           return;
         }
 
         empty.classList.add('hidden');
 
-        const filtered = itemIds.map(id => this.trackedShows[id]).filter(item => {
-          const { status } = this.getItemProgress(item);
-          let matchType = true;
-          if (this.filterType === 'movie') matchType = item.type === 'movie';
-          if (this.filterType === 'series') matchType = item.type !== 'movie';
-          
-          let matchStatus = true;
-          if (this.filterStatus !== 'all') matchStatus = status === this.filterStatus;
+        const qLower = this.watchlistQuery.trim().toLowerCase();
+        const filtered = itemIds
+          .map(id => this.trackedShows[id])
+          .filter(item => {
+            const { status } = this.getItemProgress(item);
+            let matchType = true;
+            if (this.filterType === 'movie') matchType = item.type === 'movie';
+            if (this.filterType === 'series') matchType = item.type !== 'movie';
 
-          return matchType && matchStatus;
+            let matchStatus = true;
+            if (this.filterStatus !== 'all') matchStatus = status === this.filterStatus;
+
+            let matchQuery = true;
+            if (qLower) {
+              const nameMatch = (item.name || '').toLowerCase().includes(qLower);
+              const genreMatch = Array.isArray(item.genres) && item.genres.some(g => String(g).toLowerCase().includes(qLower));
+              const castMatch = Array.isArray(item.cast) && item.cast.some(c => String(c).toLowerCase().includes(qLower));
+              matchQuery = nameMatch || genreMatch || castMatch;
+            }
+
+            return matchType && matchStatus && matchQuery;
+          });
+
+        const sortKey = this.watchlistSort || 'recent';
+        filtered.sort((a, b) => {
+          if (sortKey === 'title') {
+            return String(a.name || '').localeCompare(String(b.name || ''), 'it');
+          }
+          if (sortKey === 'rating') {
+            return (parseFloat(b.rating) || 0) - (parseFloat(a.rating) || 0);
+          }
+          if (sortKey === 'progress') {
+            return this.getItemProgress(b).percent - this.getItemProgress(a).percent;
+          }
+          return (b.lastActivity || b.addedAt || 0) - (a.lastActivity || a.addedAt || 0);
         });
+
+        this.updateWatchlistCountLabel(filtered.length);
 
         // "PROSSIMO DA VEDERE": SELEZIONA SPECIFICATAMENTE LA SERIE IN CORSO PIÙ RECENTE (NON IN PAUSA)
         const watchingSeries = itemIds
@@ -1292,21 +1808,24 @@
           const current = watchingSeries[0];
           const nextEp = this.getNextEpisodeToWatch(current);
           if (nextEp) {
+            const safeIdJs = this.escapeJsString(current.id);
+            const safeEpJs = this.escapeJsString(nextEp.id);
+            const safeName = this.escapeHtml(current.name);
             nextUpHTML = `
               <div class="bg-gradient-to-r from-surface-elevated to-surface p-4 sm:p-5 rounded-2xl border border-brand-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-lg">
-                <div class="flex items-center gap-4">
-                  <div class="relative w-12 h-16 sm:w-14 sm:h-20 rounded-xl overflow-hidden flex-shrink-0 border border-surface-border">
-                    <img src="${current.image}" class="w-full h-full object-cover">
+                <div class="flex items-center gap-4 min-w-0">
+                  <div class="relative w-12 h-16 sm:w-14 sm:h-20 rounded-xl overflow-hidden flex-shrink-0 border border-surface-border bg-surface">
+                    <img src="${this.escapeHtml(this.getImageUrl(current))}" alt="${safeName}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=app.PLACEHOLDER_POSTER" class="w-full h-full object-cover">
                   </div>
-                  <div>
+                  <div class="min-w-0">
                     <span class="text-[10px] uppercase font-bold tracking-widest text-brand-400 bg-brand-500/10 px-2 py-0.5 rounded border border-brand-500/20">La tua serie in corso</span>
-                    <h3 class="text-base sm:text-lg font-extrabold text-white mt-0.5">${current.name}</h3>
-                    <p class="text-xs text-slate-300">S${String(nextEp.season).padStart(2, '0')}E${String(nextEp.number).padStart(2, '0')} — <span class="text-slate-400">${nextEp.name}</span></p>
+                    <h3 class="text-base sm:text-lg font-extrabold text-white mt-0.5 truncate">${safeName}</h3>
+                    <p class="text-xs text-slate-300 truncate">S${String(nextEp.season).padStart(2, '0')}E${String(nextEp.number).padStart(2, '0')} — <span class="text-slate-400">${this.escapeHtml(nextEp.name)}</span></p>
                   </div>
                 </div>
-                <div class="flex items-center gap-2 self-end sm:self-center">
-                  <button onclick="app.toggleEpisode('${current.id}', '${nextEp.id}')" class="px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-400 text-slate-950 font-bold text-xs sm:text-sm flex items-center gap-2 transition shadow-md cursor-pointer"><i class="fa-solid fa-check"></i> Segna visto</button>
-                  <button onclick="app.openItemModalById('${current.id}')" class="p-2.5 rounded-xl bg-surface-border hover:bg-slate-700 text-slate-300 text-xs transition cursor-pointer"><i class="fa-solid fa-ellipsis-vertical"></i></button>
+                <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
+                  <button onclick="app.toggleEpisode('${safeIdJs}', '${safeEpJs}')" class="px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-400 text-slate-950 font-bold text-xs sm:text-sm flex items-center gap-2 transition shadow-md cursor-pointer tap-highlight-transparent"><i class="fa-solid fa-check"></i> Segna visto</button>
+                  <button onclick="app.openItemModalById('${safeIdJs}')" aria-label="Dettagli serie" class="w-10 h-10 rounded-xl bg-surface-border hover:bg-slate-700 text-slate-300 text-xs flex items-center justify-center transition cursor-pointer tap-highlight-transparent"><i class="fa-solid fa-ellipsis-vertical"></i></button>
                 </div>
               </div>
             `;
@@ -1315,7 +1834,14 @@
         nextUpContainer.innerHTML = nextUpHTML;
 
         if (filtered.length === 0) {
-          grid.innerHTML = `<div class="col-span-full text-center py-10 text-slate-500">Nessun titolo corrisponde ai filtri selezionati.</div>`;
+          grid.innerHTML = `
+            <div class="col-span-full text-center py-12 px-4 bg-surface rounded-2xl border border-dashed border-surface-border space-y-3">
+              <p class="text-slate-400 text-sm font-medium">Nessun titolo corrisponde ai filtri selezionati.</p>
+              <button onclick="app.resetWatchlistFilters()" class="px-4 py-2 rounded-xl bg-surface-elevated hover:bg-surface-border border border-brand-500/30 text-brand-400 text-xs font-bold transition cursor-pointer tap-highlight-transparent">
+                <i class="fa-solid fa-rotate-left mr-1.5"></i>Reimposta filtri
+              </button>
+            </div>
+          `;
           return;
         }
 
@@ -1323,7 +1849,9 @@
           const { watched, total, percent, status } = this.getItemProgress(item);
           const isMovie = item.type === 'movie';
           const nextEp = !isMovie ? this.getNextEpisodeToWatch(item) : null;
-          
+          const safeIdJs = this.escapeJsString(item.id);
+          const safeName = this.escapeHtml(item.name);
+
           let badgeColor = 'bg-brand-500/20 text-brand-400 border-brand-500/30';
           let statusText = `${watched}/${total} ep`;
 
@@ -1354,18 +1882,18 @@
           }
 
           return `
-            <div onclick="app.openItemModalById('${item.id}')" class="group relative bg-surface-card rounded-2xl overflow-hidden border border-surface-border hover:border-brand-500/50 transition-all duration-300 flex flex-col cursor-pointer shadow-md hover:-translate-y-1">
+            <div onclick="app.openItemModalById('${safeIdJs}')" class="group relative bg-surface-card rounded-2xl overflow-hidden border border-surface-border hover:border-brand-500/50 transition-all duration-300 flex flex-col cursor-pointer shadow-md hover:-translate-y-1 tap-highlight-transparent">
               <div class="relative aspect-[2/3] w-full overflow-hidden bg-surface-elevated">
-                <img src="${item.image}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                <img src="${this.escapeHtml(this.getImageUrl(item))}" alt="${safeName}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=app.PLACEHOLDER_POSTER" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
                 <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-80"></div>
                 <div class="absolute top-2 left-2"><span class="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded backdrop-blur-md border ${isMovie ? 'bg-amber-500/20 text-amber-300 border-amber-500/30' : 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30'}">${isMovie ? 'Film' : 'Serie'}</span></div>
                 <div class="absolute top-2 right-2"><span class="text-[10px] font-bold px-2 py-0.5 rounded-md border ${badgeColor} backdrop-blur-md">${percent}%</span></div>
-                ${nextEp && !item.paused ? `<div class="absolute bottom-2 left-2 right-2 text-[11px] font-medium text-slate-200 truncate"><span class="text-brand-400 font-bold">S${nextEp.season}E${nextEp.number}</span>: ${nextEp.name}</div>` : ''}
+                ${nextEp && !item.paused ? `<div class="absolute bottom-2 left-2 right-2 text-[11px] font-medium text-slate-200 truncate"><span class="text-brand-400 font-bold">S${nextEp.season}E${nextEp.number}</span>: ${this.escapeHtml(nextEp.name)}</div>` : ''}
               </div>
               <div class="p-3 flex-1 flex flex-col justify-between">
                 <div>
-                  <h4 class="font-bold text-sm text-slate-100 group-hover:text-brand-400 transition-colors line-clamp-1">${item.name}</h4>
-                  <div class="flex items-center justify-between text-[11px] text-slate-400 mt-1"><span>${item.premiered}</span><span class="font-semibold text-slate-300">${statusText}</span></div>
+                  <h4 class="font-bold text-sm text-slate-100 group-hover:text-brand-400 transition-colors line-clamp-1">${safeName}</h4>
+                  <div class="flex items-center justify-between text-[11px] text-slate-400 mt-1"><span>${this.escapeHtml(item.premiered)}</span><span class="font-semibold text-slate-300">${statusText}</span></div>
                 </div>
                 <div class="w-full h-1.5 bg-surface-elevated rounded-full overflow-hidden mt-3"><div class="h-full ${isMovie ? 'bg-amber-400' : 'bg-brand-400'} rounded-full transition-all" style="width: ${percent}%"></div></div>
               </div>
@@ -1390,10 +1918,10 @@
             }
           } else {
             if (status === 'finished') finishedSeries++;
-            const watchedEpIds = Object.keys(item.watchedEpisodes || {});
-            totalEpisodes += watchedEpIds.length;
+            const watchedCount = Object.values(item.watchedEpisodes || {}).filter(Boolean).length;
+            totalEpisodes += watchedCount;
             Object.values(item.seasons || {}).forEach(eps => {
-              eps.forEach(ep => {
+              (eps || []).forEach(ep => {
                 if (item.watchedEpisodes && item.watchedEpisodes[String(ep.id)]) {
                   totalMinutes += (ep.runtime || item.runtime || 45);
                 }
@@ -1409,13 +1937,14 @@
           }
         });
 
+        totalMinutes = Math.round(totalMinutes);
         const mInH = 60, mInD = 60 * 24, mInM = 60 * 24 * 30.5;
         const months = Math.floor(totalMinutes / mInM);
-        let rem = totalMinutes % mInM;
+        let rem = totalMinutes - months * mInM;
         const days = Math.floor(rem / mInD);
         rem = rem % mInD;
         const hours = Math.floor(rem / mInH);
-        const mins = rem % mInH;
+        const mins = Math.round(rem % mInH);
 
         document.getElementById('stat-months').textContent = months;
         document.getElementById('stat-days').textContent = days;
@@ -1435,7 +1964,7 @@
         const maxCount = sortedGenres[0][1] || 1;
         genresContainer.innerHTML = sortedGenres.map(([genre, count]) => {
           const pct = Math.round((count / maxCount) * 100);
-          return `<div><div class="flex justify-between text-xs font-semibold mb-1"><span class="text-slate-200">${genre}</span><span class="text-brand-400 font-bold">${count} titoli</span></div><div class="w-full h-2 bg-surface-elevated rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-brand-600 to-brand-400 rounded-full" style="width: ${pct}%"></div></div></div>`;
+          return `<div><div class="flex justify-between text-xs font-semibold mb-1"><span class="text-slate-200">${this.escapeHtml(genre)}</span><span class="text-brand-400 font-bold">${count} titoli</span></div><div class="w-full h-2 bg-surface-elevated rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-brand-600 to-brand-400 rounded-full" style="width: ${pct}%"></div></div></div>`;
         }).join('');
       },
 
@@ -1443,43 +1972,63 @@
         if (this.activeTab === 'stats') this.renderStats();
       },
 
-      updateWatchlistCounts() {
-        const countEl = document.getElementById('badge-watching-count');
-        if (countEl) countEl.textContent = Object.keys(this.trackedShows).length;
+      parseLocalDate(dateStr) {
+        if (!dateStr || typeof dateStr !== 'string') return null;
+        const parts = dateStr.split('-').map(Number);
+        if (parts.length !== 3 || parts.some(isNaN)) return null;
+        return new Date(parts[0], parts[1] - 1, parts[2]);
       },
 
       renderCalendar() {
         const container = document.getElementById('calendar-schedule-container');
         const upcomingList = [];
-        const todayStr = new Date().toISOString().split('T')[0];
+        const now = new Date();
+        const todayLocal = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
         Object.values(this.trackedShows).forEach(show => {
           if (show.type === 'movie' || !show.seasons) return;
           Object.values(show.seasons).forEach(eps => {
-            eps.forEach(ep => {
-              if (ep.airdate && ep.airdate >= todayStr) {
+            (eps || []).forEach(ep => {
+              if (!ep.airdate) return;
+              if (show.watchedEpisodes && show.watchedEpisodes[String(ep.id)]) return;
+              const epDate = this.parseLocalDate(ep.airdate);
+              if (!epDate) return;
+              if (epDate >= todayLocal) {
+                const diffDays = Math.round((epDate - todayLocal) / (1000 * 60 * 60 * 24));
                 upcomingList.push({
                   showName: show.name,
-                  showImage: show.image,
+                  showImage: this.getImageUrl(show),
                   showId: show.id,
                   epTitle: ep.name,
                   season: ep.season,
                   number: ep.number,
-                  airdate: ep.airdate
+                  airdate: ep.airdate,
+                  epDate,
+                  diffDays
                 });
               }
             });
           });
         });
-        upcomingList.sort((a, b) => a.airdate.localeCompare(b.airdate));
+        upcomingList.sort((a, b) => a.epDate - b.epDate);
 
         if (upcomingList.length === 0) {
           container.innerHTML = `<div class="text-center py-16 bg-surface rounded-2xl border border-surface-border text-slate-400"><i class="fa-regular fa-calendar-xmark text-3xl mb-3 text-slate-500"></i><p class="text-sm font-semibold">Nessuna nuova uscita a breve</p></div>`;
           return;
         }
         container.innerHTML = upcomingList.slice(0, 15).map(item => {
-          const dateFormatted = new Date(item.airdate).toLocaleDateString('it-IT', { day: 'numeric', month: 'short', year: 'numeric' });
-          return `<div onclick="app.openItemModalById('${item.showId}')" class="bg-surface p-4 rounded-2xl border border-surface-border hover:border-brand-500/40 flex items-center justify-between gap-4 transition cursor-pointer"><div class="flex items-center gap-3.5"><img src="${item.showImage}" class="w-12 h-16 rounded-xl object-cover border border-surface-border"><div><span class="text-xs font-bold text-brand-400 flex items-center gap-1.5"><i class="fa-regular fa-clock"></i> ${dateFormatted}</span><h4 class="font-bold text-white text-sm sm:text-base">${item.showName}</h4><p class="text-xs text-slate-400">S${item.season}, E${item.number} • ${item.epTitle}</p></div></div><span class="text-xs bg-surface-elevated px-3 py-1.5 rounded-xl text-slate-300 font-semibold border border-surface-border">In arrivo</span></div>`;
+          const dateFormatted = item.epDate.toLocaleDateString('it-IT', { day: 'numeric', month: 'short', year: 'numeric' });
+          let relLabel = `Tra ${item.diffDays} gg`;
+          let relClass = 'bg-surface-elevated text-slate-300 border-surface-border';
+          if (item.diffDays === 0) {
+            relLabel = 'Oggi';
+            relClass = 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30';
+          } else if (item.diffDays === 1) {
+            relLabel = 'Domani';
+            relClass = 'bg-amber-500/20 text-amber-400 border-amber-500/30';
+          }
+          const safeIdJs = this.escapeJsString(item.showId);
+          return `<div onclick="app.openItemModalById('${safeIdJs}')" class="bg-surface p-4 rounded-2xl border border-surface-border hover:border-brand-500/40 flex items-center justify-between gap-4 transition cursor-pointer tap-highlight-transparent"><div class="flex items-center gap-3.5 min-w-0"><img src="${this.escapeHtml(item.showImage)}" alt="${this.escapeHtml(item.showName)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=app.PLACEHOLDER_POSTER" class="w-12 h-16 rounded-xl object-cover border border-surface-border shrink-0 bg-surface-elevated"><div class="min-w-0"><span class="text-xs font-bold text-brand-400 flex items-center gap-1.5"><i class="fa-regular fa-clock"></i> ${this.escapeHtml(dateFormatted)}</span><h4 class="font-bold text-white text-sm sm:text-base truncate">${this.escapeHtml(item.showName)}</h4><p class="text-xs text-slate-400 truncate">S${item.season}, E${item.number} • ${this.escapeHtml(item.epTitle)}</p></div></div><span class="text-xs px-3 py-1.5 rounded-xl font-semibold border whitespace-nowrap shrink-0 ${relClass}">${relLabel}</span></div>`;
         }).join('');
       },
 
@@ -1503,7 +2052,7 @@
         this.saveToStorage();
         this.renderWatchlist();
         if (this.selectedModalShow && String(this.selectedModalShow.id) === idStr) {
-          this.refreshModalView();
+          this.refreshModalView(true);
         }
       },
 
@@ -1511,7 +2060,7 @@
         const idStr = String(movieId);
         const movie = this.trackedShows[idStr];
         if (!movie || movie.type !== 'movie') return;
-        
+
         movie.watched = !movie.watched;
         movie.currentMinutes = movie.watched ? (movie.runtime || 120) : 0;
         movie.lastActivity = Date.now();
@@ -1519,7 +2068,7 @@
         this.saveToStorage();
         this.renderWatchlist();
         if (this.selectedModalShow && String(this.selectedModalShow.id) === idStr) {
-          this.refreshModalView();
+          this.refreshModalView(true);
         }
         this.showToast(movie.watched ? `Segnato come visto: ${movie.name}` : `Rimosso dai visti`);
       },
@@ -1545,7 +2094,7 @@
         this.saveToStorage();
         this.renderWatchlist();
         if (this.selectedModalShow && String(this.selectedModalShow.id) === idStr) {
-          this.refreshModalView();
+          this.refreshModalView(true);
         }
         this.showToast(markAsWatched ? `Stagione ${seasonNum} completata!` : `Stagione ${seasonNum} azzerata`);
       },
@@ -1561,7 +2110,7 @@
         } else {
           if (!item.watchedEpisodes) item.watchedEpisodes = {};
           Object.values(item.seasons || {}).forEach(eps => {
-            eps.forEach(ep => {
+            (eps || []).forEach(ep => {
               item.watchedEpisodes[String(ep.id)] = true;
             });
           });
@@ -1572,7 +2121,7 @@
         this.saveToStorage();
         this.renderWatchlist();
         if (this.selectedModalShow && String(this.selectedModalShow.id) === idStr) {
-          this.refreshModalView();
+          this.refreshModalView(true);
         }
         this.showToast(`Segnato tutto come visto!`);
       },
@@ -1602,6 +2151,7 @@
           activeBtn.classList.add('bg-brand-500', 'text-slate-950');
           activeBtn.classList.remove('bg-surface-elevated', 'text-slate-400', 'border', 'border-surface-border');
         }
+        this.discoverLoaded = true;
         this.refreshDiscoverFeed(true);
       },
 
@@ -1617,146 +2167,112 @@
         return Object.entries(counts).sort((a, b) => b[1] - a[1]).map(entry => entry[0]);
       },
 
+      async fetchCuratedTvMazeShows() {
+        const results = await Promise.allSettled(
+          this.curatedShowIds.map(id => this.fetchJson(`https://api.tvmaze.com/shows/${id}`))
+        );
+        return results
+          .filter(r => r.status === 'fulfilled' && r.value && r.value.id)
+          .map(r => {
+            const s = r.value;
+            return {
+              id: String(s.id),
+              type: 'series',
+              name: s.name,
+              image: s.image ? (s.image.original || s.image.medium) : this.PLACEHOLDER_POSTER,
+              rating: (s.rating && s.rating.average) ? s.rating.average : 8.0,
+              runtime: s.runtime || 45,
+              premiered: s.premiered ? s.premiered.slice(0, 4) : 'N/A',
+              genres: (s.genres && s.genres.length > 0) ? s.genres : ['Serie'],
+              summary: s.summary ? s.summary.replace(/<[^>]*>?/gm, '') : 'Nessuna descrizione.'
+            };
+          });
+      },
+
       async buildSmartCandidatePool(forceFullNew = false) {
         let pool = [];
-        const trackedTitles = new Set(Object.values(this.trackedShows).map(s => this.normalizeTitle(s.name)));
+        const trackedDedupKeys = new Set(Object.values(this.trackedShows).map(s => this.getDedupKey(s)));
         const trackedKeys = new Set(Object.keys(this.trackedShows));
         const cat = this.discoverCategory;
+        let endpoints = [];
 
         if (cat === 'top') {
           pool = pool.concat(this.curatedMovies);
-
           if (this.tmdbApiKey) {
-            try {
-              const randomPage = forceFullNew ? Math.floor(Math.random() * 4) + 1 : 1;
-              const endpoints = [
-                `https://api.themoviedb.org/3/movie/top_rated?api_key=${this.tmdbApiKey}&language=it-IT&page=${randomPage}`,
-                `https://api.themoviedb.org/3/tv/top_rated?api_key=${this.tmdbApiKey}&language=it-IT&page=${randomPage}`
-              ];
-              const responses = await Promise.all(endpoints.map(u => fetch(u).then(r => r.json()).catch(() => null)));
-              responses.forEach(data => {
-                if (data && data.results) {
-                  const mapped = data.results.filter(i => i && i.poster_path).map(item => {
-                    const isMovie = item.title !== undefined;
-                    return {
-                      id: isMovie ? `tmdb_m_${item.id}` : `tmdb_s_${item.id}`,
-                      tmdbId: item.id,
-                      type: isMovie ? 'movie' : 'series',
-                      name: isMovie ? (item.title || item.original_title) : (item.name || item.original_name),
-                      image: `https://image.tmdb.org/t/p/w500${item.poster_path}`,
-                      rating: item.vote_average ? item.vote_average.toFixed(1) : '8.5',
-                      runtime: isMovie ? 120 : 45,
-                      premiered: isMovie ? (item.release_date ? item.release_date.slice(0, 4) : 'N/A') : (item.first_air_date ? item.first_air_date.slice(0, 4) : 'N/A'),
-                      genres: (item.genre_ids || []).map(id => this.tmdbGenreMap[id]).filter(Boolean),
-                      summary: item.overview || 'Nessuna trama disponibile.'
-                    };
-                  });
-                  pool = pool.concat(mapped);
-                }
-              });
-            } catch (e) {}
+            const randomPage = forceFullNew ? Math.floor(Math.random() * 4) + 1 : 1;
+            endpoints = [
+              `https://api.themoviedb.org/3/movie/top_rated?api_key=${encodeURIComponent(this.tmdbApiKey)}&language=it-IT&page=${randomPage}`,
+              `https://api.themoviedb.org/3/tv/top_rated?api_key=${encodeURIComponent(this.tmdbApiKey)}&language=it-IT&page=${randomPage}`
+            ];
+          } else {
+            const fallbackShows = await this.fetchCuratedTvMazeShows();
+            pool = pool.concat(fallbackShows);
           }
         } else if (cat === 'smart') {
           pool = pool.concat(this.curatedMovies);
           const userTopGenres = this.getUserTopGenres();
-
           if (this.tmdbApiKey) {
-            try {
-              const randomPage = forceFullNew ? Math.floor(Math.random() * 4) + 1 : 1;
-              let endpoints = [];
-
-              if (userTopGenres.length > 0) {
-                const topG = userTopGenres.slice(0, 2);
-                const genreIdsToFetch = topG.map(g => this.tmdbGenreIds[g] || Object.keys(this.tmdbGenreMap).find(key => this.tmdbGenreMap[key] === g)).filter(Boolean);
-                
-                if (genreIdsToFetch.length > 0) {
-                  const genreQuery = genreIdsToFetch.join('|');
-                  endpoints.push(`https://api.themoviedb.org/3/discover/movie?api_key=${this.tmdbApiKey}&language=it-IT&with_genres=${genreQuery}&sort_by=popularity.desc&page=${randomPage}`);
-                  endpoints.push(`https://api.themoviedb.org/3/discover/tv?api_key=${this.tmdbApiKey}&language=it-IT&with_genres=${genreQuery}&sort_by=popularity.desc&page=${randomPage}`);
-                } else {
-                  endpoints.push(`https://api.themoviedb.org/3/trending/all/week?api_key=${this.tmdbApiKey}&language=it-IT&page=${randomPage}`);
-                }
+            const randomPage = forceFullNew ? Math.floor(Math.random() * 4) + 1 : 1;
+            if (userTopGenres.length > 0) {
+              const topG = userTopGenres.slice(0, 2);
+              const genreIdsToFetch = topG.map(g => this.tmdbGenreIds[g] || Object.keys(this.tmdbGenreMap).find(key => this.tmdbGenreMap[key] === g)).filter(Boolean);
+              if (genreIdsToFetch.length > 0) {
+                const genreQuery = genreIdsToFetch.join('|');
+                endpoints = [
+                  `https://api.themoviedb.org/3/discover/movie?api_key=${encodeURIComponent(this.tmdbApiKey)}&language=it-IT&with_genres=${genreQuery}&sort_by=popularity.desc&page=${randomPage}`,
+                  `https://api.themoviedb.org/3/discover/tv?api_key=${encodeURIComponent(this.tmdbApiKey)}&language=it-IT&with_genres=${genreQuery}&sort_by=popularity.desc&page=${randomPage}`
+                ];
               } else {
-                endpoints.push(`https://api.themoviedb.org/3/trending/all/week?api_key=${this.tmdbApiKey}&language=it-IT&page=${randomPage}`);
+                endpoints = [`https://api.themoviedb.org/3/trending/all/week?api_key=${encodeURIComponent(this.tmdbApiKey)}&language=it-IT&page=${randomPage}`];
               }
-
-              const responses = await Promise.all(endpoints.map(u => fetch(u).then(r => r.json()).catch(() => null)));
-              responses.forEach(data => {
-                if (data && data.results) {
-                  const mapped = data.results.filter(i => i && i.poster_path).map(item => {
-                    const isMovie = item.title !== undefined;
-                    return {
-                      id: isMovie ? `tmdb_m_${item.id}` : `tmdb_s_${item.id}`,
-                      tmdbId: item.id,
-                      type: isMovie ? 'movie' : 'series',
-                      name: isMovie ? (item.title || item.original_title) : (item.name || item.original_name),
-                      image: `https://image.tmdb.org/t/p/w500${item.poster_path}`,
-                      rating: item.vote_average ? item.vote_average.toFixed(1) : '8.0',
-                      runtime: isMovie ? 120 : 45,
-                      premiered: isMovie ? (item.release_date ? item.release_date.slice(0, 4) : 'N/A') : (item.first_air_date ? item.first_air_date.slice(0, 4) : 'N/A'),
-                      genres: (item.genre_ids || []).map(id => this.tmdbGenreMap[id]).filter(Boolean),
-                      summary: item.overview || 'Nessuna trama.'
-                    };
-                  });
-                  pool = pool.concat(mapped);
-                }
-              });
-            } catch (e) {}
+            } else {
+              endpoints = [`https://api.themoviedb.org/3/trending/all/week?api_key=${encodeURIComponent(this.tmdbApiKey)}&language=it-IT&page=${randomPage}`];
+            }
+          } else {
+            const fallbackShows = await this.fetchCuratedTvMazeShows();
+            pool = pool.concat(fallbackShows);
           }
         } else {
           const matchingCults = this.curatedMovies.filter(m => m.genres.some(g => g.toLowerCase().includes(cat.toLowerCase())));
           pool = pool.concat(matchingCults);
-
           if (this.tmdbApiKey) {
-            try {
-              const randomPage = forceFullNew ? Math.floor(Math.random() * 5) + 1 : 1;
-              const genreId = this.tmdbGenreIds[cat] || 28;
-              const endpoints = [
-                `https://api.themoviedb.org/3/discover/movie?api_key=${this.tmdbApiKey}&language=it-IT&with_genres=${genreId}&sort_by=popularity.desc&page=${randomPage}`,
-                `https://api.themoviedb.org/3/discover/tv?api_key=${this.tmdbApiKey}&language=it-IT&with_genres=${genreId}&sort_by=popularity.desc&page=${randomPage}`
-              ];
-              const responses = await Promise.all(endpoints.map(u => fetch(u).then(r => r.json()).catch(() => null)));
-              responses.forEach(data => {
-                if (data && data.results) {
-                  const mapped = data.results.filter(i => i && i.poster_path).map(item => {
-                    const isMovie = item.title !== undefined;
-                    return {
-                      id: isMovie ? `tmdb_m_${item.id}` : `tmdb_s_${item.id}`,
-                      tmdbId: item.id,
-                      type: isMovie ? 'movie' : 'series',
-                      name: isMovie ? (item.title || item.original_title) : (item.name || item.original_name),
-                      image: `https://image.tmdb.org/t/p/w500${item.poster_path}`,
-                      rating: item.vote_average ? item.vote_average.toFixed(1) : '7.8',
-                      runtime: isMovie ? 120 : 45,
-                      premiered: isMovie ? (item.release_date ? item.release_date.slice(0, 4) : 'N/A') : (item.first_air_date ? item.first_air_date.slice(0, 4) : 'N/A'),
-                      genres: (item.genre_ids || []).map(id => this.tmdbGenreMap[id]).filter(Boolean),
-                      summary: item.overview || 'Nessuna trama disponibile.'
-                    };
-                  });
-                  pool = pool.concat(mapped);
-                }
-              });
-            } catch (e) {}
+            const randomPage = forceFullNew ? Math.floor(Math.random() * 5) + 1 : 1;
+            const genreId = this.tmdbGenreIds[cat] || 28;
+            endpoints = [
+              `https://api.themoviedb.org/3/discover/movie?api_key=${encodeURIComponent(this.tmdbApiKey)}&language=it-IT&with_genres=${genreId}&sort_by=popularity.desc&page=${randomPage}`,
+              `https://api.themoviedb.org/3/discover/tv?api_key=${encodeURIComponent(this.tmdbApiKey)}&language=it-IT&with_genres=${genreId}&sort_by=popularity.desc&page=${randomPage}`
+            ];
           }
+        }
+
+        if (endpoints.length > 0) {
+          const responses = await Promise.all(endpoints.map(u => this.fetchJson(u).catch(() => null)));
+          responses.forEach(data => {
+            if (data && Array.isArray(data.results)) {
+              const mapped = data.results
+                .filter(i => i && i.poster_path)
+                .map(item => this.mapTmdbItem(item));
+              pool = pool.concat(mapped);
+            }
+          });
         }
 
         const uniqueList = [];
         const seenKeys = new Set();
-        const seenNormTitles = new Set();
+        const seenDedupKeys = new Set();
 
         pool.forEach(item => {
           if (item && item.id && item.name && item.image) {
             const idStr = String(item.id);
-            const norm = this.normalizeTitle(item.name);
+            const dedup = this.getDedupKey(item);
 
-            if (!trackedKeys.has(idStr) && 
-                !trackedTitles.has(norm) && 
-                !this.dismissedIds.has(idStr) && 
-                !seenKeys.has(idStr) && 
-                !seenNormTitles.has(norm)) {
-              
+            if (!trackedKeys.has(idStr) &&
+                !trackedDedupKeys.has(dedup) &&
+                !this.dismissedIds.has(idStr) &&
+                !seenKeys.has(idStr) &&
+                !seenDedupKeys.has(dedup)) {
               seenKeys.add(idStr);
-              seenNormTitles.add(norm);
+              seenDedupKeys.add(dedup);
               uniqueList.push(item);
             }
           }
@@ -1767,12 +2283,12 @@
 
       async getNextReplacementShow(excludeIds = []) {
         const excludeSet = new Set([...excludeIds.map(String), ...Object.keys(this.trackedShows), ...Array.from(this.dismissedIds)]);
-        const onScreenTitles = new Set(this.displayedDiscoverShows.map(s => this.normalizeTitle(s.name)));
-        
+        const onScreenKeys = new Set(this.displayedDiscoverShows.map(s => this.getDedupKey(s)));
+
         for (let i = 0; i < this.candidateShowPool.length; i++) {
           const candidate = this.candidateShowPool[i];
-          const norm = this.normalizeTitle(candidate.name);
-          if (!excludeSet.has(String(candidate.id)) && !onScreenTitles.has(norm)) {
+          const dedup = this.getDedupKey(candidate);
+          if (!excludeSet.has(String(candidate.id)) && !onScreenKeys.has(dedup)) {
             this.candidateShowPool.splice(i, 1);
             return candidate;
           }
@@ -1781,8 +2297,8 @@
         await this.buildSmartCandidatePool(true);
         for (let i = 0; i < this.candidateShowPool.length; i++) {
           const candidate = this.candidateShowPool[i];
-          const norm = this.normalizeTitle(candidate.name);
-          if (!excludeSet.has(String(candidate.id)) && !onScreenTitles.has(norm)) {
+          const dedup = this.getDedupKey(candidate);
+          if (!excludeSet.has(String(candidate.id)) && !onScreenKeys.has(dedup)) {
             this.candidateShowPool.splice(i, 1);
             return candidate;
           }
@@ -1796,7 +2312,7 @@
         const refreshIcon = document.getElementById('icon-refresh-discover');
 
         if (refreshIcon) refreshIcon.classList.add('fa-spin');
-        
+
         if (discoverGrid) {
           discoverGrid.innerHTML = `<div class="col-span-full py-12 text-center text-slate-400 text-sm"><i class="fa-solid fa-spinner fa-spin text-brand-400 mr-2 text-base"></i> Caricamento proposte per te...</div>`;
         }
@@ -1815,8 +2331,8 @@
         const userTopGenres = this.getUserTopGenres();
         if (hintEl) {
           if (this.discoverCategory === 'smart') {
-            hintEl.innerHTML = userTopGenres.length > 0 
-              ? `<i class="fa-solid fa-sparkles text-amber-400 mr-1"></i> Ispirato ai tuoi titoli: <b class="text-slate-200">${userTopGenres.slice(0, 2).join(', ')}</b>` 
+            hintEl.innerHTML = userTopGenres.length > 0
+              ? `<i class="fa-solid fa-sparkles text-amber-400 mr-1"></i> Ispirato ai tuoi titoli: <b class="text-slate-200">${this.escapeHtml(userTopGenres.slice(0, 2).join(', '))}</b>`
               : 'Proposte basate sulle serie e i film che aggiungi';
           } else if (this.discoverCategory === 'top') {
             hintEl.innerHTML = `<i class="fa-solid fa-crown text-amber-400 mr-1"></i> Pietre miliari e film più premiati della storia`;
@@ -1826,15 +2342,15 @@
         }
 
         this.displayedDiscoverShows = [];
-        const seenNormTitles = new Set();
+        const seenDedupKeys = new Set();
 
         while (this.displayedDiscoverShows.length < 10 && this.candidateShowPool.length > 0) {
           const item = this.candidateShowPool.shift();
           const idStr = String(item.id);
-          const norm = this.normalizeTitle(item.name);
+          const dedup = this.getDedupKey(item);
 
-          if (!this.trackedShows[idStr] && !this.dismissedIds.has(idStr) && !seenNormTitles.has(norm)) {
-            seenNormTitles.add(norm);
+          if (!this.trackedShows[idStr] && !this.dismissedIds.has(idStr) && !seenDedupKeys.has(dedup)) {
+            seenDedupKeys.add(dedup);
             this.displayedDiscoverShows.push(item);
           }
         }
@@ -1848,7 +2364,7 @@
 
       renderDiscoverGrid() {
         const discoverGrid = document.getElementById('discover-cards-grid');
-        
+
         if (this.displayedDiscoverShows.length === 0) {
           discoverGrid.innerHTML = `<div class="col-span-full py-12 text-center text-slate-500 text-sm">Nessun altro titolo disponibile in questa categoria. Prova a cliccare su "Genera Nuovi Titoli" o seleziona un'altra categoria in alto.</div>`;
           return;
@@ -1858,38 +2374,41 @@
       },
 
       generateDiscoverCardHTML(item) {
-        const isTracked = !!this.trackedShows[String(item.id)];
-        const isMovie = item.type === 'movie' || String(item.id).startsWith('m_') || String(item.id).startsWith('tmdb_m_');
-        const img = item.image ? (item.image.medium || item.image.original || item.image) : '';
+        const idStr = String(item.id);
+        const safeIdJs = this.escapeJsString(idStr);
+        const safeName = this.escapeHtml(item.name);
+        const isTracked = !!this.trackedShows[idStr];
+        const isMovie = item.type === 'movie' || idStr.startsWith('m_') || idStr.startsWith('tmdb_m_');
+        const img = this.escapeHtml(this.getImageUrl(item));
         const rating = (item.rating && item.rating.average) ? item.rating.average : (item.rating || '8.2');
-        const year = item.premiered ? item.premiered.slice(0, 4) : '';
-        const genre = (item.genres && item.genres.length > 0) ? item.genres[0] : (isMovie ? 'Cinema' : 'Serie');
+        const year = item.premiered ? this.escapeHtml(String(item.premiered).slice(0, 4)) : '';
+        const genre = this.escapeHtml((item.genres && item.genres.length > 0) ? item.genres[0] : (isMovie ? 'Cinema' : 'Serie'));
 
         return `
-          <div id="discover-card-${item.id}" class="group bg-surface-card rounded-2xl overflow-hidden border border-surface-border hover:border-brand-500/50 transition-all duration-300 flex flex-col shadow-sm relative">
-            <div class="relative aspect-[2/3] w-full overflow-hidden bg-surface-elevated cursor-pointer" onclick="app.inspectItemFromDiscover('${item.id}')">
-              <img src="${img}" alt="${item.name}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-              
+          <div id="discover-card-${this.escapeHtml(idStr)}" class="group bg-surface-card rounded-2xl overflow-hidden border border-surface-border hover:border-brand-500/50 transition-all duration-300 flex flex-col shadow-sm relative">
+            <div class="relative aspect-[2/3] w-full overflow-hidden bg-surface-elevated cursor-pointer tap-highlight-transparent" onclick="app.inspectItemFromDiscover('${safeIdJs}')">
+              <img src="${img}" alt="${safeName}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=app.PLACEHOLDER_POSTER" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+
               <div class="absolute top-2 left-2 flex gap-1">
                 <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded backdrop-blur-md border ${isMovie ? 'bg-amber-500/30 text-amber-300 border-amber-500/40' : 'bg-cyan-500/30 text-cyan-300 border-cyan-500/40'}">
                   ${isMovie ? 'Film' : 'Serie'}
                 </span>
               </div>
 
-              <button onclick="event.stopPropagation(); app.dismissAndReplaceItem('${item.id}')" title="Non mi interessa" class="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/70 hover:bg-rose-500/80 text-slate-300 hover:text-white flex items-center justify-center text-xs transition backdrop-blur-md cursor-pointer z-10">
+              <button onclick="event.stopPropagation(); app.dismissAndReplaceItem('${safeIdJs}')" title="Non mi interessa" aria-label="Nascondi titolo" class="absolute top-2 right-2 w-8 h-8 rounded-full bg-black/70 hover:bg-rose-500/80 text-slate-300 hover:text-white flex items-center justify-center text-xs transition backdrop-blur-md cursor-pointer z-10 tap-highlight-transparent">
                 <i class="fa-solid fa-eye-slash"></i>
               </button>
 
               <div class="absolute bottom-2 right-2 bg-black/70 backdrop-blur-md px-2 py-0.5 rounded text-accent text-xs font-bold flex items-center gap-1">
-                <i class="fa-solid fa-star text-[10px]"></i> ${rating}
+                <i class="fa-solid fa-star text-[10px]"></i> ${this.escapeHtml(rating)}
               </div>
             </div>
             <div class="p-3 flex-1 flex flex-col justify-between gap-2">
               <div>
-                <h4 class="font-bold text-sm text-slate-200 line-clamp-1 cursor-pointer group-hover:text-brand-400 transition-colors" onclick="app.inspectItemFromDiscover('${item.id}')">${item.name}</h4>
+                <h4 class="font-bold text-sm text-slate-200 line-clamp-1 cursor-pointer group-hover:text-brand-400 transition-colors" onclick="app.inspectItemFromDiscover('${safeIdJs}')">${safeName}</h4>
                 <span class="text-[11px] text-slate-400">${year ? year + ' • ' : ''}${genre}</span>
               </div>
-              <button onclick="app.quickAddAndReplaceItem('${item.id}')" class="w-full py-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer ${isTracked ? 'bg-surface-elevated text-brand-400 border border-brand-500/30' : 'bg-brand-500 hover:bg-brand-400 text-slate-950'}">
+              <button onclick="app.quickAddAndReplaceItem('${safeIdJs}')" class="w-full py-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer tap-highlight-transparent ${isTracked ? 'bg-surface-elevated text-brand-400 border border-brand-500/30' : 'bg-brand-500 hover:bg-brand-400 text-slate-950'}">
                 <i class="fa-solid ${isTracked ? 'fa-check' : 'fa-plus'}"></i>
                 <span>${isTracked ? 'In Lista' : 'Aggiungi'}</span>
               </button>
@@ -1906,7 +2425,10 @@
 
       async quickAddAndReplaceItem(itemId) {
         const targetItem = this.displayedDiscoverShows.find(s => String(s.id) === String(itemId));
-        if (targetItem) await this.trackItem(targetItem);
+        if (targetItem) {
+          const added = await this.trackItem(targetItem);
+          if (!added) return;
+        }
         await this.replaceCardOnScreen(itemId);
       },
 
@@ -1953,7 +2475,7 @@
           const item = this.displayedDiscoverShows.find(s => String(s.id) === idStr) || this.candidateShowPool.find(s => String(s.id) === idStr);
           if (item) {
             const full = await this.fetchItemDetails(item);
-            this.openItemModalExternal(full);
+            if (full) this.openItemModalExternal(full);
           }
         }
       },
@@ -1964,20 +2486,32 @@
       openDataModal() {
         this.updateTmdbIndicator();
         document.getElementById('data-modal').classList.remove('hidden');
+        this.syncBodyScrollLock();
       },
 
       closeDataModal() {
         document.getElementById('data-modal').classList.add('hidden');
+        this.syncBodyScrollLock();
       },
 
       saveTmdbKey() {
         const input = document.getElementById('tmdb-api-key-input');
         const key = input.value.trim();
         this.tmdbApiKey = key;
-        localStorage.setItem('trackmovie_tmdb_key', key);
+        try {
+          localStorage.setItem('trackmovie_tmdb_key', key);
+        } catch (e) {
+          this.showToast("Impossibile salvare la chiave TMDb.", "fa-triangle-exclamation");
+          return;
+        }
         this.updateTmdbIndicator();
         this.showToast(key ? "Chiave TMDb salvata e attivata!" : "Chiave TMDb rimossa", "fa-key");
-        this.refreshDiscoverFeed(true);
+        if (this.discoverLoaded || this.activeTab === 'discover') {
+          this.refreshDiscoverFeed(true);
+        }
+        if (this.activeTab === 'search' && this.searchMode === 'actor') {
+          this.triggerSearch(true);
+        }
       },
 
       updateTmdbIndicator() {
@@ -1985,11 +2519,13 @@
         if (input) input.value = this.tmdbApiKey;
 
         const dot = document.getElementById('tmdb-indicator-dot');
+        const dotMobile = document.getElementById('tmdb-indicator-dot-mobile');
         const text = document.getElementById('tmdb-indicator-text');
         const modalBadge = document.getElementById('tmdb-badge-modal');
 
         if (this.tmdbApiKey) {
           if (dot) dot.className = "inline-block w-2 h-2 rounded-full bg-emerald-400 mr-2 animate-pulse";
+          if (dotMobile) dotMobile.className = "md:hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-400 ring-2 ring-surface-elevated";
           if (text) text.textContent = "TMDb Attivo";
           if (modalBadge) {
             modalBadge.className = "text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30";
@@ -1997,6 +2533,7 @@
           }
         } else {
           if (dot) dot.className = "inline-block w-2 h-2 rounded-full bg-amber-400 mr-2";
+          if (dotMobile) dotMobile.className = "md:hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-amber-400 ring-2 ring-surface-elevated";
           if (text) text.textContent = "TMDb Non configurato";
           if (modalBadge) {
             modalBadge.className = "text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-400 border border-amber-500/30";
@@ -2005,28 +2542,36 @@
         }
       },
 
+      getItemProgressWeight(item) {
+        if (!item) return 0;
+        if (item.type === 'movie') {
+          return (item.watched ? 1 : 0) + (item.currentMinutes > 0 ? 0.5 : 0);
+        }
+        return Object.values(item.watchedEpisodes || {}).filter(Boolean).length;
+      },
+
       cleanDuplicateTrackedShows(notify = false) {
-        const seenNames = new Map();
+        const seenKeys = new Map();
         let removedCount = 0;
 
         for (const [id, item] of Object.entries(this.trackedShows)) {
-          const norm = this.normalizeTitle(item.name);
-          if (seenNames.has(norm)) {
-            const existingId = seenNames.get(norm);
+          const dedupKey = this.getDedupKey(item);
+          if (seenKeys.has(dedupKey)) {
+            const existingId = seenKeys.get(dedupKey);
             const existingItem = this.trackedShows[existingId];
-            
-            const existingProgress = (existingItem.watched ? 1 : 0) + Object.keys(existingItem.watchedEpisodes || {}).length;
-            const currentProgress = (item.watched ? 1 : 0) + Object.keys(item.watchedEpisodes || {}).length;
+
+            const existingProgress = this.getItemProgressWeight(existingItem);
+            const currentProgress = this.getItemProgressWeight(item);
 
             if (currentProgress > existingProgress) {
               delete this.trackedShows[existingId];
-              seenNames.set(norm, id);
+              seenKeys.set(dedupKey, id);
             } else {
               delete this.trackedShows[id];
             }
             removedCount++;
           } else {
-            seenNames.set(norm, id);
+            seenKeys.set(dedupKey, id);
           }
         }
 
@@ -2054,24 +2599,33 @@
       },
 
       importDataJSON(event) {
-        const file = event.target.files[0];
+        const fileInput = event.target;
+        const file = fileInput.files && fileInput.files[0];
         if (!file) return;
         const reader = new FileReader();
         reader.onload = (e) => {
           try {
             const parsed = JSON.parse(e.target.result);
-            if (typeof parsed === 'object' && parsed !== null) {
+            if (typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)) {
               this.trackedShows = parsed;
               this.cleanDuplicateTrackedShows(false);
               this.saveToStorage();
               this.renderAll();
-              this.refreshDiscoverFeed(true);
+              if (this.discoverLoaded || this.activeTab === 'discover') {
+                this.refreshDiscoverFeed(true);
+              }
               this.closeDataModal();
               this.showToast("Dati importati!");
             } else throw new Error("Formato non valido");
           } catch (err) {
             this.showToast("File JSON non valido", "fa-triangle-exclamation");
+          } finally {
+            fileInput.value = '';
           }
+        };
+        reader.onerror = () => {
+          this.showToast("Errore nella lettura del file", "fa-triangle-exclamation");
+          fileInput.value = '';
         };
         reader.readAsText(file);
       },
@@ -2081,7 +2635,9 @@
           this.trackedShows = {};
           this.saveToStorage();
           this.renderAll();
-          this.refreshDiscoverFeed(true);
+          if (this.discoverLoaded || this.activeTab === 'discover') {
+            this.refreshDiscoverFeed(true);
+          }
           this.closeDataModal();
           this.showToast("Dati azzerati", "fa-trash");
         }
@@ -2090,7 +2646,7 @@
       renderAll() {
         this.renderWatchlist();
         this.updateStats();
-        this.updateWatchlistCounts();
+        this.updateWatchlistCountLabel();
       }
     };
 
