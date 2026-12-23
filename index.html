@@ -120,13 +120,13 @@
       <div class="bg-surface p-3 sm:p-4 rounded-2xl border border-surface-border space-y-3">
         <!-- RIGA 0: RICERCA LOCALE + ORDINAMENTO -->
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-          <div class="flex-1 flex items-center gap-2 bg-surface-elevated px-3 py-1.5 rounded-xl border border-surface-border focus-within:border-brand-500 transition-colors">
+          <form action="javascript:void(0)" onsubmit="event.preventDefault(); app.submitWatchlistSearch();" class="flex-1 flex items-center gap-2 bg-surface-elevated px-3 py-1.5 rounded-xl border border-surface-border focus-within:border-brand-500 transition-colors">
             <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs shrink-0"></i>
-            <input type="search" id="watchlist-search-input" enterkeyhint="search" oninput="app.handleWatchlistSearch()" onkeydown="if(event.key==='Escape' && this.value){ event.preventDefault(); app.clearWatchlistSearch(); }" placeholder="Filtra nella tua lista..." class="w-full bg-transparent border-none text-white text-sm focus:outline-none placeholder:text-slate-500" autocomplete="off">
+            <input type="search" id="watchlist-search-input" enterkeyhint="search" oninput="app.handleWatchlistSearch()" onkeydown="if(event.key==='Enter'){ event.preventDefault(); app.submitWatchlistSearch(); } else if(event.key==='Escape' && this.value){ event.preventDefault(); app.clearWatchlistSearch(); }" placeholder="Filtra nella tua lista..." class="w-full bg-transparent border-none text-white text-sm focus:outline-none placeholder:text-slate-500" autocomplete="off">
             <button type="button" id="watchlist-search-clear-btn" onclick="app.clearWatchlistSearch()" aria-label="Cancella filtro lista" class="hidden w-7 h-7 rounded-lg flex items-center justify-center shrink-0 text-slate-400 hover:text-white hover:bg-surface-border active:scale-90 transition cursor-pointer tap-highlight-transparent">
               <i class="fa-solid fa-xmark text-sm"></i>
             </button>
-          </div>
+          </form>
           <div class="flex items-center gap-2 shrink-0">
             <label for="watchlist-sort-select" class="text-[10px] font-bold uppercase tracking-wider text-slate-500 whitespace-nowrap">Ordina:</label>
             <select id="watchlist-sort-select" onchange="app.setWatchlistSort(this.value)" class="flex-1 sm:flex-none bg-surface-elevated border border-surface-border text-slate-200 text-xs font-semibold rounded-xl px-3 py-2 focus:outline-none focus:border-brand-500 cursor-pointer">
@@ -180,13 +180,13 @@
     <!-- ========================================== -->
     <section id="view-search" class="hidden space-y-6">
       <div class="bg-surface rounded-3xl border border-surface-border p-4 sm:p-6 shadow-xl flex flex-col gap-4">
-        <div class="flex items-center gap-2 bg-surface-elevated px-3 py-2 rounded-2xl border border-surface-border focus-within:border-brand-500 transition-colors">
+        <form action="javascript:void(0)" onsubmit="event.preventDefault(); app.submitMainSearch();" class="flex items-center gap-2 bg-surface-elevated px-3 py-2 rounded-2xl border border-surface-border focus-within:border-brand-500 transition-colors">
           <i class="fa-solid fa-magnifying-glass text-brand-400 text-lg ml-1 shrink-0"></i>
           <input type="search" id="main-search-input" enterkeyhint="search" oninput="app.handleSearchInput()" onkeydown="app.handleSearchKeydown(event)" placeholder="Cerca titoli es. Inception, Breaking Bad..." class="w-full min-w-0 bg-transparent border-none text-white text-base py-1 focus:outline-none placeholder:text-slate-500" autocomplete="off">
           <button type="button" id="main-search-clear-btn" onclick="app.clearMainSearch()" aria-label="Cancella ricerca" class="hidden w-9 h-9 rounded-xl flex items-center justify-center shrink-0 text-slate-400 hover:text-white hover:bg-surface-border active:scale-90 transition cursor-pointer tap-highlight-transparent">
             <i class="fa-solid fa-xmark text-base"></i>
           </button>
-        </div>
+        </form>
 
         <div class="flex items-center gap-2 justify-center">
           <button onclick="app.setSearchMode('title')" id="search-mode-title" class="search-mode-btn px-4 py-2 rounded-xl text-sm font-bold transition bg-brand-500 text-slate-950 shadow-sm cursor-pointer tap-highlight-transparent">
@@ -264,15 +264,34 @@
     <!-- ========================================== -->
     <!-- =========== SEZIONE: CALENDARIO ========== -->
     <!-- ========================================== -->
-    <section id="view-calendar" class="hidden space-y-4">
-      <div class="bg-surface p-5 rounded-2xl border border-surface-border flex items-center justify-between">
-        <div>
-          <h2 class="text-lg font-bold text-slate-100">Prossime Uscite</h2>
-          <p class="text-xs text-slate-400">Episodi in onda delle serie presenti nella tua lista</p>
+    <section id="view-calendar" class="hidden space-y-6">
+      <div class="space-y-4">
+        <div class="bg-surface p-5 rounded-2xl border border-surface-border flex items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-slate-100">Prossime Uscite</h2>
+            <p class="text-xs text-slate-400">Episodi in onda e film ancora in uscita nella tua lista</p>
+          </div>
+          <i class="fa-regular fa-calendar-check text-2xl text-brand-400 shrink-0"></i>
         </div>
-        <i class="fa-regular fa-calendar-check text-2xl text-brand-400"></i>
+        <div id="calendar-schedule-container" class="space-y-3"></div>
       </div>
-      <div id="calendar-schedule-container" class="space-y-3"></div>
+
+      <div id="calendar-upcoming-recs-section" class="space-y-4 pt-2 border-t border-surface-border/60">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-wand-magic-sparkles text-amber-400"></i>
+              <span>Film consigliati in uscita (prossimo anno)</span>
+            </h3>
+            <p id="calendar-recs-hint" class="text-xs text-slate-400 mt-0.5">Nuovi film in arrivo nei prossimi 12 mesi in base ai tuoi gusti</p>
+          </div>
+          <button type="button" onclick="app.loadUpcomingMovieRecs(true)" class="self-start sm:self-center px-3.5 py-2 rounded-xl bg-surface-elevated hover:bg-surface-border border border-surface-border text-xs font-bold text-slate-200 flex items-center gap-2 transition cursor-pointer active:scale-95 tap-highlight-transparent shrink-0">
+            <i id="icon-refresh-calendar-recs" class="fa-solid fa-rotate text-brand-400"></i>
+            <span>Aggiorna</span>
+          </button>
+        </div>
+        <div id="calendar-upcoming-recs-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4"></div>
+      </div>
     </section>
 
     <!-- ========================================== -->
@@ -446,6 +465,38 @@
     </div>
   </div>
 
+  <!-- ========================================== -->
+  <!-- == MODAL: CONFERMA EPISODI PRECEDENTI ==== -->
+  <!-- ========================================== -->
+  <div id="episode-catchup-modal" onclick="if(event.target === this) app.closeEpisodeCatchupModal()" class="fixed inset-0 z-[60] bg-black/80 modal-backdrop hidden flex items-center justify-center p-4">
+    <div class="bg-surface rounded-3xl border border-surface-border w-full max-w-md p-6 space-y-5 shadow-2xl">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-brand-500/15 text-brand-400 border border-brand-500/25 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-list-check text-base"></i>
+          </div>
+          <h3 class="text-base sm:text-lg font-bold text-white leading-tight">Episodi precedenti non visti</h3>
+        </div>
+        <button type="button" onclick="app.closeEpisodeCatchupModal()" aria-label="Annulla" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-surface-elevated transition cursor-pointer shrink-0 tap-highlight-transparent">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <p id="episode-catchup-message" class="text-sm text-slate-300 leading-relaxed"></p>
+
+      <div class="flex flex-col gap-2.5">
+        <button type="button" onclick="app.confirmEpisodeCatchup(true)" class="w-full py-3 px-4 rounded-xl bg-brand-500 hover:bg-brand-400 text-slate-950 font-bold text-sm transition flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99] tap-highlight-transparent">
+          <i class="fa-solid fa-check-double"></i>
+          <span>Sì, segna tutti come visti</span>
+        </button>
+        <button type="button" onclick="app.confirmEpisodeCatchup(false)" class="w-full py-2.5 px-4 rounded-xl bg-surface-elevated hover:bg-surface-border border border-surface-border text-slate-200 font-semibold text-sm transition flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99] tap-highlight-transparent">
+          <i class="fa-solid fa-check"></i>
+          <span>No, solo questo episodio</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="fixed bottom-24 md:bottom-8 right-1/2 translate-x-1/2 md:translate-x-0 md:right-8 z-50 bg-surface-card border border-brand-500/40 text-white px-4 py-3 rounded-2xl shadow-xl shadow-black/60 flex items-center gap-3 transition-all duration-300 opacity-0 pointer-events-none translate-y-3 max-w-[90vw]">
     <i id="toast-icon" class="fa-solid fa-circle-check text-brand-400 shrink-0"></i>
     <span id="toast-message" class="text-xs sm:text-sm font-semibold truncate">Notifica</span>
@@ -481,6 +532,12 @@
       selectedModalSeason: 1,
       summaryExpanded: false,
       toastTimer: null,
+
+      checkedMovieReleaseIds: new Set(),
+      upcomingMovieRecs: [],
+      upcomingMovieRecsLoaded: false,
+      upcomingRecsPage: 1,
+      pendingEpisodeCatchup: null,
 
       PLACEHOLDER_POSTER: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 300'%3E%3Crect width='200' height='300' fill='%231f2737'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%2364748b' font-family='sans-serif' font-size='16' font-weight='bold'%3ENo Poster%3C/text%3E%3C/svg%3E",
 
@@ -558,6 +615,7 @@
           rating: item.vote_average ? Number(item.vote_average).toFixed(1) : '7.5',
           runtime: isMovie ? 120 : 45,
           premiered: dateStr ? dateStr.slice(0, 4) : 'N/A',
+          releaseDate: isMovie ? (item.release_date || '') : '',
           genres: genres.length > 0 ? genres : [isMovie ? 'Cinema' : 'Serie'],
           summary: item.overview || 'Nessuna trama disponibile.'
         };
@@ -566,7 +624,8 @@
       syncBodyScrollLock() {
         const detailsOpen = !document.getElementById('show-details-modal').classList.contains('hidden');
         const dataOpen = !document.getElementById('data-modal').classList.contains('hidden');
-        document.body.classList.toggle('overflow-hidden', detailsOpen || dataOpen);
+        const catchupOpen = !document.getElementById('episode-catchup-modal').classList.contains('hidden');
+        document.body.classList.toggle('overflow-hidden', detailsOpen || dataOpen || catchupOpen);
       },
 
       init() {
@@ -698,6 +757,15 @@
         this.watchlistQuery = input ? input.value : '';
         if (clearBtn) clearBtn.classList.toggle('hidden', !this.watchlistQuery.length);
         this.renderWatchlist();
+      },
+
+      submitWatchlistSearch() {
+        this.handleWatchlistSearch();
+        const input = document.getElementById('watchlist-search-input');
+        if (input && typeof input.blur === 'function') input.blur();
+        if (document.activeElement && typeof document.activeElement.blur === 'function') {
+          document.activeElement.blur();
+        }
       },
 
       clearWatchlistSearch() {
@@ -892,10 +960,19 @@
         this.triggerSearch(false);
       },
 
+      submitMainSearch() {
+        this.triggerSearch(true);
+        const input = document.getElementById('main-search-input');
+        if (input && typeof input.blur === 'function') input.blur();
+        if (document.activeElement && typeof document.activeElement.blur === 'function') {
+          document.activeElement.blur();
+        }
+      },
+
       handleSearchKeydown(event) {
         if (event.key === 'Enter') {
           event.preventDefault();
-          this.triggerSearch(true);
+          this.submitMainSearch();
         } else if (event.key === 'Escape') {
           const input = document.getElementById('main-search-input');
           if (input && input.value.length > 0) {
@@ -1221,6 +1298,11 @@
       bindEvents() {
         window.addEventListener('keydown', (e) => {
           if (e.key === 'Escape') {
+            const catchupModal = document.getElementById('episode-catchup-modal');
+            if (catchupModal && !catchupModal.classList.contains('hidden')) {
+              this.closeEpisodeCatchupModal();
+              return;
+            }
             this.closeDetailsModal();
             this.closeDataModal();
           }
@@ -1309,6 +1391,8 @@
               rating: mov.vote_average ? mov.vote_average.toFixed(1) : (item.rating || '7.5'),
               runtime: mov.runtime || 120,
               premiered: mov.release_date ? mov.release_date.slice(0, 4) : (item.premiered || 'N/A'),
+              releaseDate: mov.release_date || item.releaseDate || '',
+              status: mov.status || item.status || '',
               genres: cleanGenres.length > 0 ? cleanGenres : (item.genres || ['Cinema']),
               summary: mov.overview || item.summary || 'Nessuna trama disponibile.',
               cast: castList,
@@ -1388,8 +1472,15 @@
           return false;
         }
 
-        const needsDetails = !itemData.name || (itemData.type !== 'movie' && !itemData.seasons);
-        const fullItem = needsDetails ? await this.fetchItemDetails(itemData) : { ...itemData };
+        const isTmdbMovieMissingMeta = itemData.type === 'movie'
+          && idStr.startsWith('tmdb_m_')
+          && !!this.tmdbApiKey
+          && (!itemData.cast || !itemData.releaseDate);
+        const needsDetails = !itemData.name || (itemData.type !== 'movie' && !itemData.seasons) || isTmdbMovieMissingMeta;
+        let fullItem = needsDetails ? await this.fetchItemDetails(itemData) : { ...itemData };
+        if ((!fullItem || !fullItem.name) && itemData.name) {
+          fullItem = { ...itemData };
+        }
         if (!fullItem || !fullItem.name) {
           this.showToast("Impossibile recuperare i dettagli del titolo.", "fa-triangle-exclamation");
           return false;
@@ -1812,7 +1903,7 @@
             const safeEpJs = this.escapeJsString(nextEp.id);
             const safeName = this.escapeHtml(current.name);
             nextUpHTML = `
-              <div class="bg-gradient-to-r from-surface-elevated to-surface p-4 sm:p-5 rounded-2xl border border-brand-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-lg">
+              <div onclick="app.openItemModalById('${safeIdJs}')" class="bg-gradient-to-r from-surface-elevated to-surface p-4 sm:p-5 rounded-2xl border border-brand-500/30 hover:border-brand-500/60 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-lg cursor-pointer transition tap-highlight-transparent">
                 <div class="flex items-center gap-4 min-w-0">
                   <div class="relative w-12 h-16 sm:w-14 sm:h-20 rounded-xl overflow-hidden flex-shrink-0 border border-surface-border bg-surface">
                     <img src="${this.escapeHtml(this.getImageUrl(current))}" alt="${safeName}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=app.PLACEHOLDER_POSTER" class="w-full h-full object-cover">
@@ -1824,8 +1915,8 @@
                   </div>
                 </div>
                 <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
-                  <button onclick="app.toggleEpisode('${safeIdJs}', '${safeEpJs}')" class="px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-400 text-slate-950 font-bold text-xs sm:text-sm flex items-center gap-2 transition shadow-md cursor-pointer tap-highlight-transparent"><i class="fa-solid fa-check"></i> Segna visto</button>
-                  <button onclick="app.openItemModalById('${safeIdJs}')" aria-label="Dettagli serie" class="w-10 h-10 rounded-xl bg-surface-border hover:bg-slate-700 text-slate-300 text-xs flex items-center justify-center transition cursor-pointer tap-highlight-transparent"><i class="fa-solid fa-ellipsis-vertical"></i></button>
+                  <button onclick="event.stopPropagation(); app.toggleEpisode('${safeIdJs}', '${safeEpJs}')" class="px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-400 text-slate-950 font-bold text-xs sm:text-sm flex items-center gap-2 transition shadow-md cursor-pointer tap-highlight-transparent"><i class="fa-solid fa-check"></i> Segna visto</button>
+                  <button onclick="event.stopPropagation(); app.openItemModalById('${safeIdJs}')" aria-label="Dettagli serie" class="w-10 h-10 rounded-xl bg-surface-border hover:bg-slate-700 text-slate-300 text-xs flex items-center justify-center transition cursor-pointer tap-highlight-transparent"><i class="fa-solid fa-ellipsis-vertical"></i></button>
                 </div>
               </div>
             `;
@@ -1979,72 +2070,441 @@
         return new Date(parts[0], parts[1] - 1, parts[2]);
       },
 
+      formatLocalYMD(date) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      },
+
       renderCalendar() {
+        this.renderCalendarList();
+        this.enrichTrackedMovieReleaseDates();
+        if (!this.upcomingMovieRecsLoaded) {
+          this.loadUpcomingMovieRecs(false);
+        }
+      },
+
+      renderCalendarList() {
         const container = document.getElementById('calendar-schedule-container');
-        const upcomingList = [];
+        if (!container) return;
+        const upcomingDated = [];
+        const upcomingAnnounced = [];
         const now = new Date();
         const todayLocal = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const currentYear = todayLocal.getFullYear();
+        const upcomingMovieStatuses = new Set(['Planned', 'In Production', 'Post Production', 'Rumored']);
 
-        Object.values(this.trackedShows).forEach(show => {
-          if (show.type === 'movie' || !show.seasons) return;
-          Object.values(show.seasons).forEach(eps => {
+        Object.values(this.trackedShows).forEach(item => {
+          if (!item) return;
+
+          if (item.type === 'movie') {
+            if (item.watched) return;
+            const releaseDateObj = item.releaseDate ? this.parseLocalDate(item.releaseDate) : null;
+            if (releaseDateObj && releaseDateObj >= todayLocal) {
+              const diffDays = Math.round((releaseDateObj - todayLocal) / (1000 * 60 * 60 * 24));
+              upcomingDated.push({
+                kind: 'movie',
+                title: item.name,
+                image: this.getImageUrl(item),
+                id: item.id,
+                subtitle: 'Film in uscita',
+                dateObj: releaseDateObj,
+                diffDays
+              });
+            } else {
+              const premYear = parseInt(item.premiered, 10);
+              const isAnnounced = upcomingMovieStatuses.has(item.status) || (!isNaN(premYear) && premYear > currentYear);
+              if (isAnnounced) {
+                upcomingAnnounced.push({
+                  kind: 'movie',
+                  title: item.name,
+                  image: this.getImageUrl(item),
+                  id: item.id,
+                  dateLabel: (!isNaN(premYear) && premYear > currentYear) ? `Previsto nel ${premYear}` : 'Data da annunciare',
+                  subtitle: 'Film in uscita'
+                });
+              }
+            }
+            return;
+          }
+
+          if (!item.seasons) return;
+          Object.values(item.seasons).forEach(eps => {
             (eps || []).forEach(ep => {
               if (!ep.airdate) return;
-              if (show.watchedEpisodes && show.watchedEpisodes[String(ep.id)]) return;
+              if (item.watchedEpisodes && item.watchedEpisodes[String(ep.id)]) return;
               const epDate = this.parseLocalDate(ep.airdate);
               if (!epDate) return;
               if (epDate >= todayLocal) {
                 const diffDays = Math.round((epDate - todayLocal) / (1000 * 60 * 60 * 24));
-                upcomingList.push({
-                  showName: show.name,
-                  showImage: this.getImageUrl(show),
-                  showId: show.id,
-                  epTitle: ep.name,
-                  season: ep.season,
-                  number: ep.number,
-                  airdate: ep.airdate,
-                  epDate,
+                upcomingDated.push({
+                  kind: 'series',
+                  title: item.name,
+                  image: this.getImageUrl(item),
+                  id: item.id,
+                  subtitle: `S${ep.season}, E${ep.number} • ${ep.name}`,
+                  dateObj: epDate,
                   diffDays
                 });
               }
             });
           });
         });
-        upcomingList.sort((a, b) => a.epDate - b.epDate);
 
-        if (upcomingList.length === 0) {
-          container.innerHTML = `<div class="text-center py-16 bg-surface rounded-2xl border border-surface-border text-slate-400"><i class="fa-regular fa-calendar-xmark text-3xl mb-3 text-slate-500"></i><p class="text-sm font-semibold">Nessuna nuova uscita a breve</p></div>`;
+        upcomingDated.sort((a, b) => a.dateObj - b.dateObj);
+        upcomingAnnounced.sort((a, b) => String(a.title || '').localeCompare(String(b.title || ''), 'it'));
+
+        const combined = [...upcomingDated.slice(0, 20), ...upcomingAnnounced];
+        if (combined.length === 0) {
+          container.innerHTML = `<div class="text-center py-12 bg-surface rounded-2xl border border-surface-border text-slate-400"><i class="fa-regular fa-calendar-xmark text-3xl mb-3 text-slate-500"></i><p class="text-sm font-semibold">Nessuna nuova uscita a breve nella tua lista</p></div>`;
           return;
         }
-        container.innerHTML = upcomingList.slice(0, 15).map(item => {
-          const dateFormatted = item.epDate.toLocaleDateString('it-IT', { day: 'numeric', month: 'short', year: 'numeric' });
-          let relLabel = `Tra ${item.diffDays} gg`;
-          let relClass = 'bg-surface-elevated text-slate-300 border-surface-border';
-          if (item.diffDays === 0) {
-            relLabel = 'Oggi';
-            relClass = 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30';
-          } else if (item.diffDays === 1) {
-            relLabel = 'Domani';
-            relClass = 'bg-amber-500/20 text-amber-400 border-amber-500/30';
+
+        container.innerHTML = combined.map(item => {
+          const isMovie = item.kind === 'movie';
+          const safeIdJs = this.escapeJsString(item.id);
+          const safeTitle = this.escapeHtml(item.title);
+          const typePill = `<span class="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded border shrink-0 ${isMovie ? 'bg-amber-500/20 text-amber-300 border-amber-500/30' : 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30'}">${isMovie ? 'Film' : 'Serie'}</span>`;
+
+          let dateFormatted;
+          let relLabel;
+          let relClass;
+          if (item.dateObj) {
+            dateFormatted = item.dateObj.toLocaleDateString('it-IT', { day: 'numeric', month: 'short', year: 'numeric' });
+            relLabel = `Tra ${item.diffDays} gg`;
+            relClass = 'bg-surface-elevated text-slate-300 border-surface-border';
+            if (item.diffDays === 0) {
+              relLabel = 'Oggi';
+              relClass = 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30';
+            } else if (item.diffDays === 1) {
+              relLabel = 'Domani';
+              relClass = 'bg-amber-500/20 text-amber-400 border-amber-500/30';
+            }
+          } else {
+            dateFormatted = item.dateLabel;
+            relLabel = 'Annunciato';
+            relClass = 'bg-purple-500/20 text-purple-300 border-purple-500/30';
           }
-          const safeIdJs = this.escapeJsString(item.showId);
-          return `<div onclick="app.openItemModalById('${safeIdJs}')" class="bg-surface p-4 rounded-2xl border border-surface-border hover:border-brand-500/40 flex items-center justify-between gap-4 transition cursor-pointer tap-highlight-transparent"><div class="flex items-center gap-3.5 min-w-0"><img src="${this.escapeHtml(item.showImage)}" alt="${this.escapeHtml(item.showName)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=app.PLACEHOLDER_POSTER" class="w-12 h-16 rounded-xl object-cover border border-surface-border shrink-0 bg-surface-elevated"><div class="min-w-0"><span class="text-xs font-bold text-brand-400 flex items-center gap-1.5"><i class="fa-regular fa-clock"></i> ${this.escapeHtml(dateFormatted)}</span><h4 class="font-bold text-white text-sm sm:text-base truncate">${this.escapeHtml(item.showName)}</h4><p class="text-xs text-slate-400 truncate">S${item.season}, E${item.number} • ${this.escapeHtml(item.epTitle)}</p></div></div><span class="text-xs px-3 py-1.5 rounded-xl font-semibold border whitespace-nowrap shrink-0 ${relClass}">${relLabel}</span></div>`;
+
+          return `<div onclick="app.openItemModalById('${safeIdJs}')" class="bg-surface p-4 rounded-2xl border border-surface-border hover:border-brand-500/40 flex items-center justify-between gap-4 transition cursor-pointer tap-highlight-transparent"><div class="flex items-center gap-3.5 min-w-0"><img src="${this.escapeHtml(item.image)}" alt="${safeTitle}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=app.PLACEHOLDER_POSTER" class="w-12 h-16 rounded-xl object-cover border border-surface-border shrink-0 bg-surface-elevated"><div class="min-w-0"><span class="text-xs font-bold text-brand-400 flex items-center gap-1.5"><i class="fa-regular fa-clock"></i> ${this.escapeHtml(dateFormatted)}</span><div class="flex items-center gap-2 mt-0.5"><h4 class="font-bold text-white text-sm sm:text-base truncate">${safeTitle}</h4>${typePill}</div><p class="text-xs text-slate-400 truncate">${this.escapeHtml(item.subtitle)}</p></div></div><span class="text-xs px-3 py-1.5 rounded-xl font-semibold border whitespace-nowrap shrink-0 ${relClass}">${relLabel}</span></div>`;
         }).join('');
       },
 
+      async enrichTrackedMovieReleaseDates() {
+        if (!this.tmdbApiKey) return;
+        const currentYear = new Date().getFullYear();
+        const candidates = Object.values(this.trackedShows).filter(item => {
+          if (!item || item.type !== 'movie' || item.watched) return false;
+          const idStr = String(item.id);
+          if (!idStr.startsWith('tmdb_m_')) return false;
+          if (item.releaseDate || this.checkedMovieReleaseIds.has(idStr)) return false;
+          const premYear = parseInt(item.premiered, 10);
+          return !item.premiered || item.premiered === 'N/A' || isNaN(premYear) || premYear >= currentYear;
+        });
+
+        if (candidates.length === 0) return;
+        candidates.forEach(item => this.checkedMovieReleaseIds.add(String(item.id)));
+
+        const results = await Promise.allSettled(
+          candidates.map(item => {
+            const rawId = item.tmdbId || String(item.id).replace('tmdb_m_', '');
+            return this.fetchJson(`https://api.themoviedb.org/3/movie/${rawId}?api_key=${encodeURIComponent(this.tmdbApiKey)}&language=it-IT`)
+              .then(mov => ({ id: String(item.id), mov }));
+          })
+        );
+
+        let updated = false;
+        results.forEach(res => {
+          if (res.status !== 'fulfilled' || !res.value || !res.value.mov) return;
+          const target = this.trackedShows[res.value.id];
+          if (!target) return;
+          const mov = res.value.mov;
+          if (mov.release_date && !target.releaseDate) {
+            target.releaseDate = mov.release_date;
+            updated = true;
+          }
+          if (mov.status && target.status !== mov.status) {
+            target.status = mov.status;
+            updated = true;
+          }
+          if ((!target.premiered || target.premiered === 'N/A') && mov.release_date) {
+            target.premiered = mov.release_date.slice(0, 4);
+            updated = true;
+          }
+        });
+
+        if (updated) {
+          this.saveToStorage();
+          if (this.activeTab === 'calendar') this.renderCalendarList();
+        }
+      },
+
+      getUserTopMovieGenreIds() {
+        const compoundMap = {
+          'Action & Adventure': 28,
+          'Sci-Fi & Fantasy': 878,
+          'War & Politics': 10752,
+          'Documentary': 99,
+          'Romance': 10749,
+          'Music': 10402,
+          'Western': 37,
+          'War': 10752
+        };
+        const topGenres = this.getUserTopGenres().filter(g => !this.GENERIC_GENRES.has(g) && g !== 'Cinema' && g !== 'Series');
+        const ids = [];
+        const names = [];
+        const seenIds = new Set();
+
+        for (const g of topGenres) {
+          const id = this.tmdbGenreIds[g]
+            || compoundMap[g]
+            || Number(Object.keys(this.tmdbGenreMap).find(k => this.tmdbGenreMap[k].toLowerCase() === String(g).toLowerCase()));
+          if (id && !isNaN(id) && !seenIds.has(id)) {
+            seenIds.add(id);
+            ids.push(id);
+            names.push(g);
+            if (ids.length >= 3) break;
+          }
+        }
+        return { ids, names };
+      },
+
+      async loadUpcomingMovieRecs(forceReload = false) {
+        const grid = document.getElementById('calendar-upcoming-recs-grid');
+        const hintEl = document.getElementById('calendar-recs-hint');
+        const refreshIcon = document.getElementById('icon-refresh-calendar-recs');
+        if (!grid) return;
+
+        if (!this.tmdbApiKey) {
+          this.upcomingMovieRecsLoaded = true;
+          if (hintEl) hintEl.textContent = 'Attiva una chiave TMDb per scoprire film in uscita basati sui tuoi gusti';
+          grid.innerHTML = `
+            <div class="col-span-full bg-surface border border-amber-500/30 rounded-2xl p-6 text-center space-y-3">
+              <div class="w-12 h-12 mx-auto rounded-2xl bg-amber-500/15 text-amber-400 flex items-center justify-center text-xl">
+                <i class="fa-solid fa-key"></i>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-300 max-w-md mx-auto">Inserisci la tua chiave API TMDb nelle impostazioni per ricevere consigli sui film in uscita nei prossimi 12 mesi.</p>
+              <button type="button" onclick="app.openDataModal()" class="px-4 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-400 text-slate-950 font-bold text-xs sm:text-sm transition cursor-pointer tap-highlight-transparent">
+                <i class="fa-solid fa-gear mr-1.5"></i>Configura chiave TMDb
+              </button>
+            </div>
+          `;
+          return;
+        }
+
+        if (refreshIcon) refreshIcon.classList.add('fa-spin');
+        grid.innerHTML = `<div class="col-span-full py-10 text-center text-slate-400 text-sm"><i class="fa-solid fa-spinner fa-spin text-brand-400 mr-2"></i> Ricerca film in uscita nel prossimo anno...</div>`;
+
+        if (forceReload) {
+          this.upcomingRecsPage = (this.upcomingRecsPage % 3) + 1;
+        } else {
+          this.upcomingRecsPage = 1;
+        }
+
+        const now = new Date();
+        const startDateObj = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+        const endDateObj = new Date(now.getFullYear() + 1, now.getMonth(), now.getDate());
+        const startDate = this.formatLocalYMD(startDateObj);
+        const endDate = this.formatLocalYMD(endDateObj);
+
+        const { ids: genreIds, names: genreNames } = this.getUserTopMovieGenreIds();
+        const trackedKeys = new Set(Object.keys(this.trackedShows));
+        const trackedDedup = new Set(Object.values(this.trackedShows).map(s => this.getDedupKey(s)));
+
+        const filterUpcoming = (results) => (results || [])
+          .filter(i => i && i.poster_path)
+          .map(i => this.mapTmdbItem(i, 'movie'))
+          .filter(m => !trackedKeys.has(String(m.id)) && !trackedDedup.has(this.getDedupKey(m)));
+
+        try {
+          const baseUrl = `https://api.themoviedb.org/3/discover/movie?api_key=${encodeURIComponent(this.tmdbApiKey)}&language=it-IT&include_adult=false&sort_by=popularity.desc&primary_release_date.gte=${startDate}&primary_release_date.lte=${endDate}&page=${this.upcomingRecsPage}`;
+          let items = [];
+          let usedGenres = false;
+
+          if (genreIds.length > 0) {
+            const data = await this.fetchJson(`${baseUrl}&with_genres=${genreIds.join('|')}`);
+            items = filterUpcoming(data.results);
+            usedGenres = items.length >= 4;
+          }
+
+          if (items.length < 4) {
+            const fallbackData = await this.fetchJson(baseUrl);
+            const fallbackItems = filterUpcoming(fallbackData.results);
+            const seen = new Set(items.map(i => i.id));
+            fallbackItems.forEach(i => {
+              if (!seen.has(i.id)) {
+                seen.add(i.id);
+                items.push(i);
+              }
+            });
+          }
+
+          this.upcomingMovieRecs = items.slice(0, 10);
+          this.upcomingMovieRecs.forEach(m => this.searchResultsCache.set(String(m.id), m));
+          this.upcomingMovieRecsLoaded = true;
+
+          if (hintEl) {
+            hintEl.textContent = usedGenres
+              ? `In base ai tuoi gusti: ${genreNames.join(', ')}`
+              : 'I film più attesi in uscita nei prossimi 12 mesi';
+          }
+          this.renderUpcomingMovieRecs();
+        } catch (e) {
+          this.upcomingMovieRecs = [];
+          grid.innerHTML = `<div class="col-span-full py-10 text-center text-slate-500 text-sm">Impossibile caricare i consigli in uscita. Riprova tra poco.</div>`;
+        } finally {
+          if (refreshIcon) setTimeout(() => refreshIcon.classList.remove('fa-spin'), 300);
+        }
+      },
+
+      renderUpcomingMovieRecs() {
+        const grid = document.getElementById('calendar-upcoming-recs-grid');
+        if (!grid) return;
+
+        if (!this.upcomingMovieRecs || this.upcomingMovieRecs.length === 0) {
+          grid.innerHTML = `<div class="col-span-full py-10 text-center text-slate-500 text-sm">Nessun film in uscita trovato per questa ricerca. Prova ad aggiornare.</div>`;
+          return;
+        }
+
+        const now = new Date();
+        const todayLocal = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+        grid.innerHTML = this.upcomingMovieRecs.map(item => {
+          const idStr = String(item.id);
+          const safeIdJs = this.escapeJsString(idStr);
+          const safeName = this.escapeHtml(item.name);
+          const isTracked = !!this.trackedShows[idStr];
+          const genre = this.escapeHtml((item.genres && item.genres.length > 0) ? item.genres[0] : 'Cinema');
+          const relObj = item.releaseDate ? this.parseLocalDate(item.releaseDate) : null;
+          const dateShort = relObj
+            ? relObj.toLocaleDateString('it-IT', { day: 'numeric', month: 'short', year: 'numeric' })
+            : this.escapeHtml(item.premiered || 'N/A');
+          const diffDays = relObj ? Math.round((relObj - todayLocal) / (1000 * 60 * 60 * 24)) : null;
+          const countdownBadge = diffDays === 0 ? 'Oggi' : (diffDays === 1 ? 'Domani' : (diffDays !== null && diffDays > 1 ? `Tra ${diffDays} gg` : ''));
+
+          return `
+            <div class="group bg-surface-card rounded-2xl overflow-hidden border border-surface-border hover:border-brand-500/50 transition-all duration-300 flex flex-col shadow-sm">
+              <div class="relative aspect-[2/3] w-full overflow-hidden bg-surface-elevated cursor-pointer tap-highlight-transparent" onclick="app.inspectUpcomingMovieRec('${safeIdJs}')">
+                <img src="${this.escapeHtml(this.getImageUrl(item))}" alt="${safeName}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=app.PLACEHOLDER_POSTER" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                <div class="absolute top-2 left-2"><span class="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded backdrop-blur-md border bg-amber-500/30 text-amber-300 border-amber-500/40">Film</span></div>
+                ${countdownBadge ? `<div class="absolute bottom-2 left-2 bg-black/75 backdrop-blur-md px-2 py-0.5 rounded text-[10px] font-bold text-brand-400 border border-brand-500/30">${countdownBadge}</div>` : ''}
+              </div>
+              <div class="p-3 flex-1 flex flex-col justify-between gap-2">
+                <div>
+                  <h4 class="font-bold text-sm text-slate-200 line-clamp-1 cursor-pointer group-hover:text-brand-400 transition-colors" onclick="app.inspectUpcomingMovieRec('${safeIdJs}')">${safeName}</h4>
+                  <div class="text-[11px] text-slate-400 mt-0.5 truncate"><i class="fa-regular fa-calendar mr-1 text-brand-400"></i>${dateShort}</div>
+                  <span class="text-[10px] text-slate-500 block truncate mt-0.5">${genre}</span>
+                </div>
+                <button type="button" onclick="app.quickAddUpcomingMovie('${safeIdJs}', event)" class="w-full py-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer tap-highlight-transparent ${isTracked ? 'bg-surface-elevated text-brand-400 border border-brand-500/30' : 'bg-brand-500 hover:bg-brand-400 text-slate-950'}">
+                  <i class="fa-solid ${isTracked ? 'fa-check' : 'fa-plus'}"></i>
+                  <span>${isTracked ? 'In Lista' : 'Aggiungi'}</span>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      },
+
+      async inspectUpcomingMovieRec(itemId) {
+        const idStr = String(itemId);
+        if (this.trackedShows[idStr]) {
+          this.openItemModalById(idStr);
+          return;
+        }
+        const item = this.upcomingMovieRecs.find(m => String(m.id) === idStr) || this.searchResultsCache.get(idStr);
+        if (item) {
+          const full = await this.fetchItemDetails(item);
+          if (full) this.openItemModalExternal(full);
+        }
+      },
+
+      async quickAddUpcomingMovie(itemId, event) {
+        const idStr = String(itemId);
+        if (this.trackedShows[idStr]) {
+          this.openItemModalById(idStr);
+          return;
+        }
+        const targetItem = this.upcomingMovieRecs.find(m => String(m.id) === idStr);
+        if (!targetItem) return;
+
+        const btn = event ? event.currentTarget : null;
+        const originalClass = btn ? btn.className : '';
+        const originalHtml = btn ? btn.innerHTML : '';
+        if (btn) {
+          btn.disabled = true;
+          btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>Aggiunta...</span>`;
+        }
+
+        const added = await this.trackItem(targetItem);
+        if (added || this.trackedShows[idStr]) {
+          this.renderCalendarList();
+          if (btn) {
+            btn.disabled = false;
+            btn.className = "w-full py-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer tap-highlight-transparent bg-surface-elevated text-brand-400 border border-brand-500/30";
+            btn.innerHTML = `<i class="fa-solid fa-check"></i><span>In Lista</span>`;
+          }
+        } else if (btn) {
+          btn.disabled = false;
+          btn.className = originalClass;
+          btn.innerHTML = originalHtml;
+        }
+      },
+
       // GESTIONE EPISODI E VISIONI
-      toggleEpisode(showId, epId) {
+      getOrderedEpisodes(show) {
+        if (!show || show.type === 'movie' || !show.seasons) return [];
+        const sortedSeasons = Object.keys(show.seasons).map(Number).sort((a, b) => a - b);
+        const ordered = [];
+        for (const s of sortedSeasons) {
+          const eps = [...(show.seasons[s] || [])].sort((a, b) => (Number(a.number) || 0) - (Number(b.number) || 0));
+          for (const ep of eps) ordered.push(ep);
+        }
+        return ordered;
+      },
+
+      formatEpCode(ep) {
+        return `S${String(ep.season).padStart(2, '0')}E${String(ep.number).padStart(2, '0')}`;
+      },
+
+      closeEpisodeCatchupModal() {
+        const modal = document.getElementById('episode-catchup-modal');
+        if (modal) modal.classList.add('hidden');
+        this.pendingEpisodeCatchup = null;
+        this.syncBodyScrollLock();
+      },
+
+      confirmEpisodeCatchup(includePreceding) {
+        const pending = this.pendingEpisodeCatchup;
+        this.closeEpisodeCatchupModal();
+        if (!pending) return;
+
+        const idsToMark = includePreceding
+          ? [...pending.precedingEpIds, pending.targetEpId]
+          : [pending.targetEpId];
+        this.applyEpisodeWatched(pending.showId, idsToMark, true);
+        if (includePreceding) {
+          this.showToast(`Segnati ${idsToMark.length} episodi come visti!`, 'fa-check-double');
+        }
+      },
+
+      applyEpisodeWatched(showId, epIds, markWatched = true) {
         const idStr = String(showId);
-        const epKey = String(epId);
         const show = this.trackedShows[idStr];
         if (!show || show.type === 'movie') return;
 
         if (!show.watchedEpisodes) show.watchedEpisodes = {};
 
-        if (show.watchedEpisodes[epKey]) {
-          delete show.watchedEpisodes[epKey];
-        } else {
-          show.watchedEpisodes[epKey] = true;
+        epIds.forEach(epId => {
+          const epKey = String(epId);
+          if (markWatched) {
+            show.watchedEpisodes[epKey] = true;
+          } else {
+            delete show.watchedEpisodes[epKey];
+          }
+        });
+
+        if (markWatched) {
           show.lastActivity = Date.now();
           show.paused = false;
         }
@@ -2054,6 +2514,60 @@
         if (this.selectedModalShow && String(this.selectedModalShow.id) === idStr) {
           this.refreshModalView(true);
         }
+        if (this.activeTab === 'calendar') {
+          this.renderCalendarList();
+        }
+      },
+
+      toggleEpisode(showId, epId) {
+        const idStr = String(showId);
+        const epKey = String(epId);
+        const show = this.trackedShows[idStr];
+        if (!show || show.type === 'movie') return;
+
+        if (!show.watchedEpisodes) show.watchedEpisodes = {};
+
+        if (show.watchedEpisodes[epKey]) {
+          this.applyEpisodeWatched(idStr, [epKey], false);
+          return;
+        }
+
+        const ordered = this.getOrderedEpisodes(show);
+        const targetIdx = ordered.findIndex(e => String(e.id) === epKey);
+        if (targetIdx > 0) {
+          let lastWatchedBeforeIdx = -1;
+          for (let i = targetIdx - 1; i >= 0; i--) {
+            if (show.watchedEpisodes[String(ordered[i].id)]) {
+              lastWatchedBeforeIdx = i;
+              break;
+            }
+          }
+          const precedingUnwatched = ordered.slice(lastWatchedBeforeIdx + 1, targetIdx);
+          if (precedingUnwatched.length > 0) {
+            const targetEp = ordered[targetIdx];
+            const firstEp = precedingUnwatched[0];
+            const lastEp = precedingUnwatched[precedingUnwatched.length - 1];
+            const msg = precedingUnwatched.length === 1
+              ? `Hai selezionato ${this.formatEpCode(targetEp)}. Hai già visto anche l'episodio precedente (${this.formatEpCode(firstEp)})?`
+              : `Hai selezionato ${this.formatEpCode(targetEp)}. Hai già visto anche i ${precedingUnwatched.length} episodi precedenti (da ${this.formatEpCode(firstEp)} a ${this.formatEpCode(lastEp)})?`;
+
+            this.pendingEpisodeCatchup = {
+              showId: idStr,
+              targetEpId: epKey,
+              precedingEpIds: precedingUnwatched.map(e => String(e.id))
+            };
+            const msgEl = document.getElementById('episode-catchup-message');
+            if (msgEl) msgEl.textContent = msg;
+            const modal = document.getElementById('episode-catchup-modal');
+            if (modal) {
+              modal.classList.remove('hidden');
+              this.syncBodyScrollLock();
+              return;
+            }
+          }
+        }
+
+        this.applyEpisodeWatched(idStr, [epKey], true);
       },
 
       toggleMovieWatched(movieId) {
@@ -2511,6 +3025,11 @@
         }
         if (this.activeTab === 'search' && this.searchMode === 'actor') {
           this.triggerSearch(true);
+        }
+        if (this.activeTab === 'calendar' || this.upcomingMovieRecsLoaded) {
+          this.renderCalendarList();
+          this.enrichTrackedMovieReleaseDates();
+          this.loadUpcomingMovieRecs(true);
         }
       },
 
